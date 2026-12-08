@@ -1,3 +1,10 @@
+@font-face {
+  font-family:'Jost';
+  src:url('../fonts/jost-latin-400.woff2?inline') format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
 :root {
   --emerald:#073D32; --gold:#C6A15B; --ivory:#F5EFE2; --ink:#171917;
   font-family: system-ui, sans-serif; color:var(--ink); background:var(--ivory);
@@ -13,14 +20,14 @@ header,.cover {background:var(--emerald);color:var(--ivory)}
 .bar,.cover-inner,.catalog,footer {width:min(72rem,90%);margin:auto}
 .bar,footer,aside {display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .bar {min-height:4.5rem;border-bottom:1px solid var(--gold)}
-.wordmark,h1,h2,h3,footer span {font-family:Georgia,'Times New Roman',serif;font-weight:400}
-.wordmark {font-size:1.65rem;letter-spacing:.04em;text-decoration:none}
+.wordmark,h1,h2,h3,footer span {font-family:'Jost',system-ui,sans-serif;font-weight:400}
+.wordmark {font-size:1.65rem;letter-spacing:.09em;text-transform:uppercase;text-decoration:none}
 nav {display:flex;gap:1.1rem} nav a {padding:.6rem 0;text-decoration:none;font-size:.94rem}
 nav [aria-current] {text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px}
 .cover {border-bottom:5px double var(--gold)}
 .cover-inner {display:flex;gap:clamp(2rem,6vw,6rem);align-items:center;padding:clamp(2.4rem,5vw,5rem) 0}
 .seal {width:clamp(8rem,17vw,14rem);height:auto;flex:none}
-h1 {font-size:clamp(2.1rem,5.8vw,5.5rem);line-height:1.08;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere}
+h1 {font-size:clamp(1.95rem,5.8vw,5.5rem);line-height:1.08;letter-spacing:-.015em;margin:0;overflow-wrap:anywhere}
 .cover p {font-size:clamp(1rem,1.8vw,1.35rem);margin:.85rem 0 0}
 .catalog {padding:3rem 0}
 h2 {font-size:clamp(1.9rem,3vw,2.7rem);margin:0 0 1.4rem;color:var(--emerald)}

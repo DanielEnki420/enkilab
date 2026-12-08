@@ -2,9 +2,9 @@
 
 ## Publikation und Gestaltung
 
-Astro rendert beide Ausgaben aus einem gemeinsamen Katalog. Die deutsche Startseite benötigt keine Umleitung. Explizite Sprachlinks, Canonicals und hreflang verbinden die Ausgaben. Die Einträge kommen aus einer redaktionell gepflegten TypeScript-Datei. Ein GitHub-Ausfall blockiert weder Seitenaufrufe noch den lokalen Build. Die ausgelieferte Seite verwendet eingebettetes natives CSS und lokale Systemschriften. Rust läuft beim Prüfen und im Monitoring.
+Astro rendert beide Ausgaben aus einem gemeinsamen Katalog. Die deutsche Startseite benötigt keine Umleitung. Explizite Sprachlinks, Canonicals und hreflang verbinden die Ausgaben. Die Einträge kommen aus einer redaktionell gepflegten TypeScript-Datei. Ein GitHub-Ausfall blockiert weder Seitenaufrufe noch den lokalen Build. Die ausgelieferte Seite verwendet eingebettetes natives CSS und die eingebettete geometrische Schrift Jost für Wortmarke und Überschriften. Der Fließtext verwendet die Systemschrift. Rust läuft beim Prüfen und im Monitoring.
 
-Die Gestaltung greift gedruckte Verzeichnisse der 1920er auf. Ein smaragdgrüner Titelbereich trägt das goldene Siegel, feine Doppellinien gliedern die elfenbeinfarbene Projektliste. Anthrazit dient als Lesefarbe. Auf kleinen Displays wechselt die Liste auf eine Spalte. Das Emblem wurde aus Daniels vorhandener Datei `Art-déco-Emblem mit Enki-Profil.png` verkleinert und als WebP codiert.
+Die Gestaltung greift gedruckte Verzeichnisse der 1920er auf. Ein smaragdgrüner Titelbereich trägt das offizielle Enki-Emblem, feine Doppellinien gliedern die elfenbeinfarbene Projektliste. Anthrazit dient als Lesefarbe. Auf kleinen Displays wechselt die Liste auf eine Spalte. Das Emblem wurde aus Daniels vorhandener Datei `Art-déco-Emblem mit Enki-Profil.png` verkleinert und als WebP codiert.
 
 ## Katalogauswahl vom 8. Dezember 2026
 

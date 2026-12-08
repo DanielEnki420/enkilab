@@ -26,3 +26,5 @@ Architektur, Quellen, Monitoringvertrag und manuelle Veröffentlichung stehen in
 ## Lizenz
 
 Der EnkiLab-Quellcode steht unter der [MIT-Lizenz](LICENSE). Das Originalemblem im Projektordner und seine Webfassung in `public/enki.webp` sind davon ausgenommen. Die übernommenen Correctness-Checks-Dateien behalten ihre [Upstream-Lizenz](vendor/correctness-checks/LICENSE).
+
+Die eingebettete Schrift Jost stammt aus @fontsource/jost 5.3.1 und steht unter der [SIL Open Font License](public/licenses/Jost-OFL.txt).
