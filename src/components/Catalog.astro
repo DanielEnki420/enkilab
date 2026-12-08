@@ -1,0 +1,40 @@
+---
+import { projects, type Language } from '../data/projects';
+import '../styles/site.css';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const title = de ? 'Projektverzeichnis' : 'Project directory';
+const home = de ? '/' : '/en/';
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="build-revision" content={import.meta.env.PUBLIC_BUILD_REVISION ?? "local"}/>
+  <title>{title} · EnkiLab</title>
+  <meta name="description" content={de ? 'Software und offene Werkzeuge von Daniel Enki.' : 'Software and open tools by Daniel Enki.'}/>
+  <link rel="canonical" href={new URL(home, Astro.site)}/>
+  <link rel="alternate" hreflang="de" href="https://enkilab.eu/"/>
+  <link rel="alternate" hreflang="en" href="https://enkilab.eu/en/"/>
+  <link rel="icon" href="/enki.webp"/>
+</head>
+<body>
+<a class="skip" href="#projects">{de ? 'Direkt zu den Projekten' : 'Skip to projects'}</a>
+<header><div class="bar"><a class="wordmark" href={home}>EnkiLab</a>
+<nav aria-label={de ? 'Sprache' : 'Language'}><a href="/" lang="de" hreflang="de" aria-current={de ? 'page' : undefined}>Deutsch</a>
+<a href="/en/" lang="en" hreflang="en" aria-current={de ? undefined : 'page'}>English</a></nav></div></header>
+<main><div class="cover"><div class="cover-inner">
+<img class="seal" src="/enki.webp" alt={de ? "Enki-Emblem im Profil" : "Enki emblem in profile"} width="216" height="216"/>
+<div><h1>{title}</h1><p>{de ? 'Software und offene Werkzeuge von Daniel Enki.' : 'Software and open tools by Daniel Enki.'}</p></div>
+</div></div>
+<div class="catalog"><section id="projects" tabindex="-1"><h2>{de ? 'Die Projekte' : 'Projects'}</h2><div class="entries">
+{projects.map(project => <article id={project.id}>
+<h3>{project.id === 'humanism' && !de ? 'Humanism' : project.name}</h3>
+<p>{project[lang]}</p>
+{project.repo && <a class="source" href={'https://github.com/DanielEnki420/' + project.repo} aria-label={project.name + ' · GitHub'}>GitHub <span aria-hidden="true">↗</span></a>}
+</article>)}</div></section>
+<aside id="olivera"><div><h2>OLIVERA</h2><p>{de ? 'Eigenständige Plattform rund um die Pacht von Olivenbäumen.' : 'An independent platform for olive tree leasing.'}</p></div>
+<a href="https://www.oli-vera.eu/">{de ? 'OLIVERA besuchen' : 'Visit OLIVERA'} ↗</a></aside></div></main>
+<footer><span>EnkiLab</span><a href="https://github.com/DanielEnki420">Daniel Enki · GitHub</a></footer>
+</body></html>

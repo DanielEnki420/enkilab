@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+target/
+.env*
+config.env
+.DS_Store
+.runtime/
