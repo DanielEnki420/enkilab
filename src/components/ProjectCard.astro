@@ -1,6 +1,7 @@
 ---
 import type { Language, Project } from '../data/projects';
 import ProjectDiagram from './ProjectDiagram.astro';
+import responsiveImages from '../data/responsive-images.json';
 
 interface Props {
   project: Project;
@@ -13,15 +14,45 @@ const de = lang === 'de';
 const name = project.id === 'humanism' && !de ? 'Humanism' : project.name;
 const sourceLabel = de ? 'Quellcode auf GitHub' : 'Source on GitHub';
 const Heading = featured ? 'h3' : 'h4';
+const images: Record<string, { srcset: string; width: number; height: number }> = responsiveImages;
+const responsive = project.image ? images[project.image.url] : undefined;
+if (project.image && !responsive) throw new Error(`Missing responsive image: ${project.image.url}`);
+const sizes = featured
+  ? '(min-width: 62rem) 16rem, (min-width: 35rem) 45vw, 90vw'
+  : project.topic === 'games' || project.topic === 'education'
+    ? '(min-width: 62rem) 36rem, (min-width: 35rem) 45vw, 90vw'
+    : '(min-width: 62rem) 24rem, (min-width: 35rem) 45vw, 90vw';
+const summaries: Record<string, Record<Language, string>> = {
+  decolab: {
+    de: 'Raspberry-Pi-Homelab mit Monitoring und nächtlichen Wiederherstellungstests.',
+    en: 'Raspberry Pi homelab with monitoring and nightly restore tests.',
+  },
+  'ferrum-nova': {
+    de: 'Echtzeitstrategiespiel für den Browser, entwickelt mit Rust und Bevy.',
+    en: 'A browser-based real-time strategy game built with Rust and Bevy.',
+  },
+  dwc: {
+    de: 'Offline-Nährstoffrechner und Kulturtagebuch für Deep Water Culture.',
+    en: 'Offline nutrient calculator and grow diary for Deep Water Culture.',
+  },
+  'correctness-checks': {
+    de: 'Monitoring, das die tatsächliche Funktion statt nur die Erreichbarkeit prüft.',
+    en: 'Monitoring that checks actual functionality, not just availability.',
+  },
+};
+const summary = featured ? summaries[project.id]?.[lang] : project[lang];
+if (!summary) throw new Error(`Missing project summary: ${project.id} (${lang})`);
 ---
 <article id={featured ? undefined : project.id}>
   <div class="project-visual">
     {project.image
-      ? <img class="project-shot" src={project.image.url} alt={project.image[lang]} loading={featured ? "eager" : "lazy"} />
+      ? <img class="project-shot" src={project.image.url} srcset={responsive?.srcset}
+          sizes={sizes} width={responsive?.width} height={responsive?.height}
+          alt={project.image[lang]} loading="lazy" />
       : <ProjectDiagram id={project.id} lang={lang}/>}
   </div>
   <div class="project-title"><Heading>{name}</Heading></div>
-  <p>{project[lang]}</p>
+  <p>{summary}</p>
   {project.repo && <div class="project-links">
     {project.launch && <a class="source" href={project.launch.url} aria-label={project.launch[lang] + ' · ' + name}>{project.launch[lang]}</a>}
     <a href={'https://github.com/DanielEnki420/' + project.repo} aria-label={sourceLabel + ' · ' + name}>{sourceLabel}</a>

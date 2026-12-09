@@ -4,6 +4,8 @@ import '../styles/site.css';
 import DecoFan from './DecoFan.astro';
 import ProjectCard from './ProjectCard.astro';
 import Wordmark from './Wordmark.astro';
+import responsiveImages from '../data/responsive-images.json';
+const logo = responsiveImages['/enki.webp'];
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const de = lang === 'de';
@@ -42,7 +44,7 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
   <meta property="og:image:alt" content={imageAlt}/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image:alt" content={imageAlt}/>
-  <link rel="icon" href="/enki.webp"/>
+  <link rel="icon" type="image/webp" sizes="48x48" href="/favicon.webp"/>
 </head>
 <body>
 <a class="skip" href="#projects">{de ? 'Direkt zu den Projekten' : 'Skip to projects'}</a>
@@ -54,9 +56,12 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
 <div>
 <div class="crest">
   <DecoFan />
-  <img class="seal" src="/enki.webp" alt="" width="144" height="144"/>
-  <a class="wordmark" href={home}><Wordmark /></a>
-  <img class="seal" src="/enki.webp" alt="" width="144" height="144"/>
+  <div class="crest-brand">
+    <img class="seal" src="/enki.webp" srcset={logo.srcset}
+      sizes="(max-width: 800px) 80px, (max-width: 1280px) 10vw, 128px"
+      alt="" width={logo.width} height={logo.height}/>
+    <a class="wordmark" href={home}><Wordmark /></a>
+  </div>
   <DecoFan />
 </div>
 <h1 lang="en">{title}</h1>
@@ -90,6 +95,10 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
 <aside id="olivera" tabindex="-1" aria-labelledby="olivera-title"><div><h2 id="olivera-title"><img class="olivera-logo" src="/olivera-logo-white.png" alt="OLIVERA" width="1600" height="427" loading="lazy"/></h2><p>{de ? 'Eigenständige Plattform rund um die Pacht von Olivenbäumen.' : 'An independent platform for olive tree leasing.'}</p></div>
 <a href={'https://www.oli-vera.eu/' + lang}>{de ? 'OLIVERA besuchen' : 'Visit OLIVERA'} ↗</a></aside></div></main>
 <footer>
+  <div class="footer-philosophy" lang="en">
+    <p class="footer-stack"><span>Built with Astro</span><span>Validated with Rust</span><span>Correctness Checks</span></p>
+    <p class="footer-motto">Verify the result, not the response.</p>
+  </div>
   <Wordmark />
   <nav class="legal-links" aria-label={de ? 'Rechtliches' : 'Legal'}>
     <a href={de ? '/impressum/' : '/en/imprint/'}>{de ? 'Impressum' : 'Legal notice'}</a>

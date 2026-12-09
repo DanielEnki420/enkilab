@@ -1,6 +1,7 @@
 //! Validate the rendered catalogue and compare a running site to the checked build.
 use scraper::{ElementRef, Html, Selector};
 use std::{
+    collections::BTreeSet,
     env, fs,
     path::Path,
     process::{Command, ExitCode},
@@ -33,6 +34,11 @@ fn require<'a>(doc: &'a Html, query: &str) -> Result<ElementRef<'a>> {
 
 fn catalogue(html: &str, lang: &str) -> Result<()> {
     let doc = Html::parse_document(html);
+    require(&doc, "head link[rel='icon']")?;
+    require(
+        &doc,
+        "head link[rel='icon'][href='/favicon.webp'][type='image/webp'][sizes='48x48']",
+    )?;
     let home = if lang == "de" { "/" } else { "/en/" };
     for query in [
         format!("html[lang='{lang}']"),
@@ -48,8 +54,10 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         "article#ferrum-nova a[href='https://danielenki420.github.io/ferrum-nova/']",
         "nav a[href='/']",
         "nav a[href='/en/']",
-        "main .crest img[src='/enki.webp'][alt] + a.wordmark",
-        "main .crest a.wordmark + img[src='/enki.webp'][alt]",
+        "main .crest img",
+        "main .crest .crest-brand img.seal[src='/enki.webp'][alt] + a.wordmark",
+        "footer .footer-philosophy .footer-stack",
+        "footer .footer-philosophy .footer-motto",
         "main .crest a.wordmark svg[aria-label='EnkiLab']",
         "#projects article#ai-world-championship h4",
         "article#ai-world-championship img[src='/projects/ai-world-championship.webp'][alt]",
@@ -95,6 +103,25 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         require(&doc, &format!("nav.topics a[href='#{topic}']"))?;
         require(&doc, &format!("#projects section#{topic}"))?;
     }
+    let motto = require(&doc, "footer .footer-motto")?
+        .text()
+        .collect::<String>();
+    if motto.trim() != "Verify the result, not the response." {
+        return Err("incorrect footer motto".into());
+    }
+    let stack = doc
+        .select(&Selector::parse("footer .footer-stack span").unwrap())
+        .map(|element| element.text().collect::<String>())
+        .collect::<Vec<_>>();
+    if stack
+        != [
+            "Built with Astro",
+            "Validated with Rust",
+            "Correctness Checks",
+        ]
+    {
+        return Err("incorrect footer technology labels".into());
+    }
     let heading = require(&doc, "main h1[lang=en]")?
         .text()
         .collect::<String>();
@@ -116,9 +143,138 @@ fn read(root: &Path, name: &str) -> Result<Vec<u8>> {
 fn html(root: &Path, name: &str) -> Result<String> {
     String::from_utf8(read(root, name)?).map_err(|e| format!("{name}: {e}"))
 }
+// Build-time Sharp fully decodes and hashes source assets. Here we separately
+// enforce the generated HTML contract and check the RIFF envelope of dist assets.
+fn webp_size(root: &Path, path: &str) -> Result<usize> {
+    let bytes = read(root, path)?;
+    if bytes.len() < 12 || bytes.get(..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"WEBP") {
+        return Err(format!("invalid responsive WebP: {path}"));
+    }
+    let declared = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as u64 + 8;
+    if declared != bytes.len() as u64 {
+        return Err(format!("truncated or invalid responsive WebP: {path}"));
+    }
+    Ok(bytes.len())
+}
+
+fn responsive_images(root: &Path, html: &str) -> Result<BTreeSet<String>> {
+    let doc = Html::parse_document(html);
+    let mut assets = BTreeSet::new();
+    let selector = Selector::parse("img.seal, img.project-shot").unwrap();
+    for img in doc.select(&selector) {
+        let attr = |name| {
+            img.attr(name)
+                .ok_or_else(|| format!("missing image {name}"))
+        };
+        if img.value().classes().any(|class| class == "project-shot")
+            && img.attr("loading") != Some("lazy")
+        {
+            return Err("project preview must use lazy loading".into());
+        }
+        let source = attr("src")?;
+        let path = source
+            .strip_prefix('/')
+            .ok_or("non-local responsive image")?;
+        let stem = path
+            .strip_suffix(".webp")
+            .ok_or("non-WebP responsive image")?;
+        if path != "enki.webp"
+            && (!stem.starts_with("projects/")
+                || !stem[9..]
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+        {
+            return Err(format!("unexpected responsive image path: {path}"));
+        }
+        let width = attr("width")?
+            .parse::<u32>()
+            .map_err(|_| "invalid image width")?;
+        let height = attr("height")?
+            .parse::<u32>()
+            .map_err(|_| "invalid image height")?;
+        if width == 0 || height == 0 || attr("sizes")?.trim().is_empty() {
+            return Err(format!("invalid responsive dimensions or sizes: {path}"));
+        }
+        let original_size = webp_size(root, path)?;
+        let candidates: &[u32] = if path == "enki.webp" {
+            &[160, 320]
+        } else {
+            &[320, 640, 768]
+        };
+        let mut expected = Vec::new();
+        for &w in candidates {
+            let variant = format!("{stem}-{w}.webp");
+            // Logo variants are mandatory. Other variants may be omitted by the
+            // generator only when they would upscale or save no bytes.
+            if path == "enki.webp" || root.join(&variant).exists() {
+                if w >= width || webp_size(root, &variant)? >= original_size {
+                    return Err(format!(
+                        "invalid or oversized responsive variant: {variant}"
+                    ));
+                }
+                expected.push(format!("/{variant} {w}w"));
+                assets.insert(variant);
+            }
+        }
+        expected.push(format!("{source} {width}w"));
+        let actual: Vec<_> = attr("srcset")?.split(',').map(str::trim).collect();
+        if actual != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+            return Err(format!("incorrect responsive srcset: {path}"));
+        }
+        assets.insert(path.to_owned());
+    }
+    if !assets.contains("enki-160.webp") || !assets.contains("enki-320.webp") {
+        return Err("missing responsive emblem variants".into());
+    }
+    if webp_size(root, "favicon.webp")? > 4096 {
+        return Err("favicon exceeds 4 KiB budget".into());
+    }
+    assets.insert("favicon.webp".to_owned());
+    Ok(assets)
+}
+
+const FONTS: [&str; 2] = [
+    "fonts/jost-latin-400.woff2",
+    "fonts/poiret-one-latin-400.woff2",
+];
+
+// Validate the WOFF2 container envelope, not the full font glyph data.
+fn font_asset(root: &Path, path: &str) -> Result<Vec<u8>> {
+    let bytes = read(root, path)?;
+    if bytes.len() < 48 || bytes.get(..4) != Some(b"wOF2") {
+        return Err(format!("invalid WOFF2 header: {path}"));
+    }
+    let declared = u32::from_be_bytes(bytes[8..12].try_into().unwrap()) as u64;
+    if declared != bytes.len() as u64 {
+        return Err(format!("invalid WOFF2 length: {path}"));
+    }
+    Ok(bytes)
+}
+
+fn font_references(root: &Path, html: &str) -> Result<()> {
+    let doc = Html::parse_document(html);
+    let styles = doc
+        .select(&Selector::parse("style").unwrap())
+        .map(|style| style.text().collect::<String>())
+        .collect::<String>();
+    if styles.contains("data:font/") || styles.contains("data:application/font") {
+        return Err("unexpected inline font data".into());
+    }
+    for path in FONTS {
+        if !styles.contains(&format!("/{path}")) {
+            return Err(format!("missing local font reference: {path}"));
+        }
+        font_asset(root, path)?;
+    }
+    Ok(())
+}
+
 fn validate(root: &Path) -> Result<()> {
     for (_, file, lang) in PAGES {
-        catalogue(&html(root, file)?, lang).map_err(|e| format!("{file}: {e}"))?;
+        let page = html(root, file)?;
+        catalogue(&page, lang).map_err(|e| format!("{file}: {e}"))?;
+        responsive_images(root, &page).map_err(|e| format!("{file}: {e}"))?;
+        font_references(root, &page).map_err(|e| format!("{file}: {e}"))?;
     }
     let missing = Html::parse_document(&html(root, "404.html")?);
     require(&missing, "main a[href='/']")?;
@@ -187,13 +343,28 @@ fn live(root: &Path, base: &str) -> Result<()> {
     for (route, file, _) in PAGES {
         compare(base, route, "200", "text/html", &read(root, file)?)?;
     }
-    compare(
-        base,
-        "/enki.webp",
-        "200",
-        "image/webp",
-        &read(root, "enki.webp")?,
-    )?;
+    let mut assets = BTreeSet::new();
+    for (_, file, _) in PAGES {
+        assets.extend(responsive_images(root, &html(root, file)?)?);
+    }
+    for asset in assets {
+        compare(
+            base,
+            &format!("/{asset}"),
+            "200",
+            "image/webp",
+            &read(root, &asset)?,
+        )?;
+    }
+    for path in FONTS {
+        compare(
+            base,
+            &format!("/{path}"),
+            "200",
+            "font/woff2",
+            &font_asset(root, path)?,
+        )?;
+    }
     compare(
         base,
         "/__enkilab_missing_page__/",

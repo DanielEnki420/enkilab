@@ -1,0 +1,317 @@
+{
+  "/enki.webp": {
+    "width": 512,
+    "height": 512,
+    "original": {
+      "url": "/enki.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 58860,
+      "sha256": "aca64ccacb3ac0736c07c4479b15fa5648b9da5168fbf444ebd640f35d917a94"
+    },
+    "variants": [
+      {
+        "url": "/enki-160.webp",
+        "width": 160,
+        "height": 160,
+        "bytes": 10358,
+        "sha256": "d53689b67d7448d1c84f03b92da92ee685b66782d5eb310cbc9eed6c182de8d4"
+      },
+      {
+        "url": "/enki-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 26362,
+        "sha256": "4a62732ee24a0132e1419bf58ad91403e8bdd2143f7c77e4374f9196802cabf5"
+      }
+    ],
+    "srcset": "/enki-160.webp 160w, /enki-320.webp 320w, /enki.webp 512w",
+    "favicon": {
+      "url": "/favicon.webp",
+      "width": 48,
+      "height": 48,
+      "bytes": 1512,
+      "sha256": "2b947fca8ff8a71d0775c6dc3aba6eaa3be197eab180dd1c8df469c304d83f74"
+    }
+  },
+  "/projects/decolab.webp": {
+    "width": 800,
+    "height": 500,
+    "original": {
+      "url": "/projects/decolab.webp",
+      "width": 800,
+      "height": 500,
+      "bytes": 23060,
+      "sha256": "91cee8bde681a1d0e047f0353dbe714d82909f6ff71012c6e93d670be64cce54"
+    },
+    "variants": [
+      {
+        "url": "/projects/decolab-320.webp",
+        "width": 320,
+        "height": 200,
+        "bytes": 5158,
+        "sha256": "bef33b058bd1153f1856bd310cc875189c1f97b35fc2d2eeae8989aac190d762"
+      },
+      {
+        "url": "/projects/decolab-640.webp",
+        "width": 640,
+        "height": 400,
+        "bytes": 13484,
+        "sha256": "a43844fdc72ad718fe8382d9f1c427d7830821a5796a52f1c8966aeed3577fe4"
+      },
+      {
+        "url": "/projects/decolab-768.webp",
+        "width": 768,
+        "height": 480,
+        "bytes": 16682,
+        "sha256": "ae895d74454c17ea7af1489d881bdbd3894c4192fa875896df64682589bafb0a"
+      }
+    ],
+    "srcset": "/projects/decolab-320.webp 320w, /projects/decolab-640.webp 640w, /projects/decolab-768.webp 768w, /projects/decolab.webp 800w"
+  },
+  "/projects/ferrum-nova.webp": {
+    "width": 800,
+    "height": 450,
+    "original": {
+      "url": "/projects/ferrum-nova.webp",
+      "width": 800,
+      "height": 450,
+      "bytes": 50794,
+      "sha256": "a14ac761232f5fa57e0472be42cbbbba1fd443e3bd8062f27779fb05a6c95ef0"
+    },
+    "variants": [
+      {
+        "url": "/projects/ferrum-nova-320.webp",
+        "width": 320,
+        "height": 180,
+        "bytes": 9266,
+        "sha256": "38960412a074bfd5948a11682e42e8b5c47786d3b0a13e7dfed3f2702031aff1"
+      },
+      {
+        "url": "/projects/ferrum-nova-640.webp",
+        "width": 640,
+        "height": 360,
+        "bytes": 26532,
+        "sha256": "ed054ab66fd0dbafd74a4d26a16a35df3437d75902562cfd61187cdd23d554e4"
+      },
+      {
+        "url": "/projects/ferrum-nova-768.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34690,
+        "sha256": "d053ffedad2b83d2eec2142f048f180c58791b58124dfe4d05e7587e3b978458"
+      }
+    ],
+    "srcset": "/projects/ferrum-nova-320.webp 320w, /projects/ferrum-nova-640.webp 640w, /projects/ferrum-nova-768.webp 768w, /projects/ferrum-nova.webp 800w"
+  },
+  "/projects/dwc.webp": {
+    "width": 1000,
+    "height": 638,
+    "original": {
+      "url": "/projects/dwc.webp",
+      "width": 1000,
+      "height": 638,
+      "bytes": 35782,
+      "sha256": "bfa3b2d89091fbcc207a40a5da10dbf01d81dbd1972f32b29aab4670574cf1ef"
+    },
+    "variants": [
+      {
+        "url": "/projects/dwc-320.webp",
+        "width": 320,
+        "height": 204,
+        "bytes": 6362,
+        "sha256": "ff98ecbbdd62d2f3fd0e8cc6b3e9ba3e409dc444ca0831c82b008524794f476b"
+      },
+      {
+        "url": "/projects/dwc-640.webp",
+        "width": 640,
+        "height": 408,
+        "bytes": 16312,
+        "sha256": "8624681435c4a4e9aaadc63825880e32dd9804afa532d005f0132b7e9da373a5"
+      },
+      {
+        "url": "/projects/dwc-768.webp",
+        "width": 768,
+        "height": 490,
+        "bytes": 20496,
+        "sha256": "4f801edf3e82c0cc730cae6ff9613453131f9fb2f5301b2f07c3947a379ce217"
+      }
+    ],
+    "srcset": "/projects/dwc-320.webp 320w, /projects/dwc-640.webp 640w, /projects/dwc-768.webp 768w, /projects/dwc.webp 1000w"
+  },
+  "/projects/soil-coco.webp": {
+    "width": 1000,
+    "height": 638,
+    "original": {
+      "url": "/projects/soil-coco.webp",
+      "width": 1000,
+      "height": 638,
+      "bytes": 21948,
+      "sha256": "23baca7df7af5cfc49c9d0fc475eb3dfe0f4a349e2e513aae2a3739552690df5"
+    },
+    "variants": [
+      {
+        "url": "/projects/soil-coco-320.webp",
+        "width": 320,
+        "height": 204,
+        "bytes": 3674,
+        "sha256": "db378713b05b57fd635b7c339c99041630898ef84f45dad7aa9c109b7e1c81ba"
+      },
+      {
+        "url": "/projects/soil-coco-640.webp",
+        "width": 640,
+        "height": 408,
+        "bytes": 9990,
+        "sha256": "3ed0f7b84503bf2b87a2ab9bf07cf98782f45e2f168708afa47013e678141d15"
+      },
+      {
+        "url": "/projects/soil-coco-768.webp",
+        "width": 768,
+        "height": 490,
+        "bytes": 12286,
+        "sha256": "63291d7a35a0bfcae63296cf5aee0938778aa261cc3099d4fae0094bce1ac66a"
+      }
+    ],
+    "srcset": "/projects/soil-coco-320.webp 320w, /projects/soil-coco-640.webp 640w, /projects/soil-coco-768.webp 768w, /projects/soil-coco.webp 1000w"
+  },
+  "/projects/dns-blocklist-builder.webp": {
+    "width": 1000,
+    "height": 638,
+    "original": {
+      "url": "/projects/dns-blocklist-builder.webp",
+      "width": 1000,
+      "height": 638,
+      "bytes": 30944,
+      "sha256": "771da298f58a8c5c2e54edda9a064cd8c7e33a043c15f6d442fce899d278439a"
+    },
+    "variants": [
+      {
+        "url": "/projects/dns-blocklist-builder-320.webp",
+        "width": 320,
+        "height": 204,
+        "bytes": 4686,
+        "sha256": "298ce015e1e4f48f689da65e6a5ac6286ffad2594d6fcf06d66b84a96183b111"
+      },
+      {
+        "url": "/projects/dns-blocklist-builder-640.webp",
+        "width": 640,
+        "height": 408,
+        "bytes": 13456,
+        "sha256": "b51fae3ef174a43ba3027dc07f678099d9d7a88c25229a8ebcee7415166a53d7"
+      },
+      {
+        "url": "/projects/dns-blocklist-builder-768.webp",
+        "width": 768,
+        "height": 490,
+        "bytes": 17388,
+        "sha256": "6f8442b203b8f144a484359aa120147685b02ce3670b580574412b2d9aad7bd9"
+      }
+    ],
+    "srcset": "/projects/dns-blocklist-builder-320.webp 320w, /projects/dns-blocklist-builder-640.webp 640w, /projects/dns-blocklist-builder-768.webp 768w, /projects/dns-blocklist-builder.webp 1000w"
+  },
+  "/projects/faktenchecker.webp": {
+    "width": 1000,
+    "height": 638,
+    "original": {
+      "url": "/projects/faktenchecker.webp",
+      "width": 1000,
+      "height": 638,
+      "bytes": 21684,
+      "sha256": "ead8d11fc4e9de0d443a953b84170e8322489aa5a303ef3274b0876b08fd6e89"
+    },
+    "variants": [
+      {
+        "url": "/projects/faktenchecker-320.webp",
+        "width": 320,
+        "height": 204,
+        "bytes": 2922,
+        "sha256": "1aaf501ecbe92714d94a817d554add39370d5d88f12ab073983c507b2fac5c2b"
+      },
+      {
+        "url": "/projects/faktenchecker-640.webp",
+        "width": 640,
+        "height": 408,
+        "bytes": 9480,
+        "sha256": "4f515d5fcf71fa143b471d80b9cfaf82085d1b5b81ed1b63dc01d2945698fa7f"
+      },
+      {
+        "url": "/projects/faktenchecker-768.webp",
+        "width": 768,
+        "height": 490,
+        "bytes": 12170,
+        "sha256": "205df56dd05d5ef1fb3f56cafd1497a3f038ce1de6fe6c737678e1396e276182"
+      }
+    ],
+    "srcset": "/projects/faktenchecker-320.webp 320w, /projects/faktenchecker-640.webp 640w, /projects/faktenchecker-768.webp 768w, /projects/faktenchecker.webp 1000w"
+  },
+  "/projects/humanism.webp": {
+    "width": 1000,
+    "height": 638,
+    "original": {
+      "url": "/projects/humanism.webp",
+      "width": 1000,
+      "height": 638,
+      "bytes": 23326,
+      "sha256": "771ccc5bd6d3fcc71983b47762af07eb365d38a852ad41648a2f13f268486883"
+    },
+    "variants": [
+      {
+        "url": "/projects/humanism-320.webp",
+        "width": 320,
+        "height": 204,
+        "bytes": 3884,
+        "sha256": "f2eea93e84f738d32c7f4a713f12680bfd809908d100569d8e18b68451c86be3"
+      },
+      {
+        "url": "/projects/humanism-640.webp",
+        "width": 640,
+        "height": 408,
+        "bytes": 10838,
+        "sha256": "1dcffa1566879e0bd4bf01106e9e93272c6bfec839831ed1a2045b4c59192bd0"
+      },
+      {
+        "url": "/projects/humanism-768.webp",
+        "width": 768,
+        "height": 490,
+        "bytes": 14058,
+        "sha256": "e837462e6ccb872772b91d2f258eb612c09399896d62a2d16febbb8beea1ee3c"
+      }
+    ],
+    "srcset": "/projects/humanism-320.webp 320w, /projects/humanism-640.webp 640w, /projects/humanism-768.webp 768w, /projects/humanism.webp 1000w"
+  },
+  "/projects/ai-world-championship.webp": {
+    "width": 1200,
+    "height": 709,
+    "original": {
+      "url": "/projects/ai-world-championship.webp",
+      "width": 1200,
+      "height": 709,
+      "bytes": 34012,
+      "sha256": "e791cdf83d7177f5dd70714be4846cbd02e906ada00f0bfc7731dbffdaf693be"
+    },
+    "variants": [
+      {
+        "url": "/projects/ai-world-championship-320.webp",
+        "width": 320,
+        "height": 189,
+        "bytes": 4318,
+        "sha256": "664a6e8c4fe3f02c53d8614396a1030e3e953800b9d3e2d37ce165b9aa302b3a"
+      },
+      {
+        "url": "/projects/ai-world-championship-640.webp",
+        "width": 640,
+        "height": 378,
+        "bytes": 12206,
+        "sha256": "1005f7d805ba0cc72142b5b6d7094d1ed88cfd3d93d38b5d3e76a412c80cad19"
+      },
+      {
+        "url": "/projects/ai-world-championship-768.webp",
+        "width": 768,
+        "height": 454,
+        "bytes": 15582,
+        "sha256": "7ef97deb5fce1d12e0e46fdfa978b5c48ff349c2f639728d1c70bab84e31c203"
+      }
+    ],
+    "srcset": "/projects/ai-world-championship-320.webp 320w, /projects/ai-world-championship-640.webp 640w, /projects/ai-world-championship-768.webp 768w, /projects/ai-world-championship.webp 1200w"
+  }
+}
