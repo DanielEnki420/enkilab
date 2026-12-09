@@ -9,6 +9,10 @@ on:
         type: boolean
         default: false
         required: true
+      check_monitoring:
+        description: 'Privaten Kuma-Zugang ohne Veröffentlichung prüfen'
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -64,9 +68,15 @@ jobs:
         env:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
           CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
+          TAILSCALE_CLIENT_ID: ${{ vars.TAILSCALE_CLIENT_ID }}
+          TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
         run: |
           if ! [[ "$KUMA_BASE" =~ ^https://[^[:space:]]+$ && "$CC_TOKEN_ENKILAB" =~ ^[a-zA-Z0-9._~-]+$ ]]; then
             echo "Production monitoring is missing a valid HTTPS endpoint or token" >&2
+            exit 2
+          fi
+          if [[ -z "$TAILSCALE_CLIENT_ID" || -z "$TAILSCALE_AUDIENCE" ]]; then
+            echo "Production monitoring is missing the Tailscale OIDC configuration" >&2
             exit 2
           fi
   deploy:
@@ -100,19 +110,43 @@ jobs:
       - name: Verify published catalog
         run: target/debug/enkilab-check production "$RUNNER_TEMP/enkilab-dist" "$GITHUB_SHA"
   notify:
-    needs: [deploy, published]
-    if: always() && needs.deploy.result == 'success'
+    needs: [quality, deploy, published]
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      (needs.deploy.result == 'success' ||
+      (inputs.check_monitoring && !inputs.publish && needs.quality.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: production-monitoring
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: inputs.publish
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Connect to Kuma over Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TAILSCALE_CLIENT_ID }}
+          audience: ${{ vars.TAILSCALE_AUDIENCE }}
+          tags: tag:enkilab-kuma
+          args: --accept-dns=true --accept-routes=false
+          use-cache: 'false'
+      - name: Check private Kuma HTTPS connectivity
+        if: ${{ !inputs.publish }}
+        env:
+          KUMA_BASE: ${{ secrets.KUMA_BASE }}
+        run: |
+          if [[ "$KUMA_BASE" != https://*/api/push ]] ||
+             ! curl --disable --silent --max-time 10 --proto '=https' --output /dev/null -- "$KUMA_BASE"; then
+            echo "Kuma HTTPS endpoint is unreachable" >&2
+            exit 1
+          fi
       - name: Notify Kuma and confirm delivery
+        if: inputs.publish
         env:
           CHECK_RESULT: ${{ needs.published.result }}
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
