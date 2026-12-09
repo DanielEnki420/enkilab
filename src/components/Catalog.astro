@@ -1,4 +1,5 @@
 ---
+import SiteIcons from "./SiteIcons.astro";
 import { projects, topics, highlightIds, type Language } from '../data/projects';
 import '../styles/site.css';
 import DecoFan from './DecoFan.astro';
@@ -44,7 +45,7 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
   <meta property="og:image:alt" content={imageAlt}/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image:alt" content={imageAlt}/>
-  <link rel="icon" type="image/webp" sizes="48x48" href="/favicon.webp"/>
+  <SiteIcons />
 </head>
 <body>
 <a class="skip" href="#projects">{de ? 'Direkt zu den Projekten' : 'Skip to projects'}</a>
