@@ -133,7 +133,7 @@ jobs:
           oauth-client-id: ${{ vars.TAILSCALE_CLIENT_ID }}
           audience: ${{ vars.TAILSCALE_AUDIENCE }}
           tags: tag:enkilab-kuma
-          args: --accept-dns=true --accept-routes=false
+          args: --accept-dns=true
           use-cache: 'false'
       - name: Check private Kuma HTTPS connectivity
         if: ${{ !inputs.publish }}
