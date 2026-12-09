@@ -46,6 +46,6 @@ The repository hosts the source. Website publication on enkilab.eu requires a se
 
 ## License
 
-EnkiLab source code is under the [MIT License](LICENSE). The original Enki emblem and its variants are excluded from that license. The vendored Correctness Checks files retain their [upstream MIT license](vendor/correctness-checks/LICENSE).
+EnkiLab source code is under the [MIT License](LICENSE). The original Enki emblem, its variants and the OLIVERA logo are excluded from that license. The vendored Correctness Checks files retain their [upstream MIT license](vendor/correctness-checks/LICENSE).
 
 Jost from @fontsource/jost 5.3.1 and Poiret One from @fontsource/poiret-one 5.3.1 are distributed under their respective SIL Open Font Licenses. [Jost](public/licenses/Jost-OFL.txt) · [Poiret One](public/licenses/Poiret-One-OFL.txt)

@@ -25,8 +25,14 @@ Lokale Umgebung am 8. Dezember 2026: macOS arm64, Node 22.23.4 und Rust 1.100.1.
 
 Der aktuelle Arbeitsstand bestand das vollständige Pflichtgate. Der getrennte Meldeadapter wurde mit Erfolg, Fehler, Abbruch, übersprungener Prüfung, unbekanntem Status und abgelehnter Kuma-Bestätigung getestet. Die Live-Prüfroutine lehnte eine veraltete englische Build-Revision vor dem HTTPS-Aufruf ab. Für die SEO-Änderungen wurden die Metadaten beider Sprachseiten, die Zuordnung der Sitemap und das 1200 × 630 Pixel große Vorschaubild im erzeugten Build geprüft.
 
+## Footer und Rechtsseiten
+
+Der erste öffentliche GitHub-Actions-Lauf auf `main` bestand das Qualitätsgate. Die Deployment- und Monitoring-Jobs wurden beim Push wie vorgesehen übersprungen. [GitHub-Actions-Lauf](https://github.com/DanielEnki420/enkilab/actions/runs/48261681115)
+
+Der neue lokale Stand bestand die Pflichtprüfungen. Impressum und Datenschutz wurden in beiden Sprachen in der lokalen Vorschau geprüft. Die Anbieterdaten kommen aus der ignorierten lokalen `.env`. Der öffentliche Quellcode enthält dafür nur die Namen der Konfigurationsvariablen.
+
 ## Ausstehend und Grenzen
 
-GitHub Actions wurde lokal vorbereitet. GitHub-Runner, Pages-Berechtigungen, Umgebungsreview, Custom Domain, DNS, Produktions-Kuma und die tatsächliche Nachprüfung der veröffentlichten Website sind ungetestet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
+Pages-Berechtigungen, Umgebungsreview, Custom Domain, DNS, Produktions-Kuma und die Nachprüfung der veröffentlichten Website sind ungetestet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
 
 Die weiteren Upstream-Fachsuiten und die Docker-Integration mit echtem Kuma wurden nicht ausgeführt. Die Layoutprüfung umfasst weder eine manuelle Screenreader-Prüfung noch eine vollständige WCAG-Bewertung. Die Scannerergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand. Es erfolgte keine Veröffentlichung.

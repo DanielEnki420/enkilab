@@ -47,13 +47,18 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
 <body>
 <a class="skip" href="#projects">{de ? 'Direkt zu den Projekten' : 'Skip to projects'}</a>
 <header><div class="bar"><a class="section-link" href="#projects">{de ? "Projekte" : "Projects"}</a>
-<a class="wordmark" href={home}><Wordmark /></a>
 <nav aria-label={de ? 'Sprache' : 'Language'}><a href="/" lang="de" hreflang="de" aria-current={de ? 'page' : undefined}>Deutsch</a>
 <a href="/en/" lang="en" hreflang="en" aria-current={de ? undefined : 'page'}>English</a></nav></div></header>
 <main><div class="cover"><div class="cover-inner">
 
 <div>
-<div class="crest"><DecoFan /><img class="seal" src="/enki.webp" alt="" width="144" height="144"/><DecoFan /></div>
+<div class="crest">
+  <DecoFan />
+  <img class="seal" src="/enki.webp" alt="" width="144" height="144"/>
+  <a class="wordmark" href={home}><Wordmark /></a>
+  <img class="seal" src="/enki.webp" alt="" width="144" height="144"/>
+  <DecoFan />
+</div>
 <h1 lang="en">{title}</h1>
 <div class="deco-rule" aria-hidden="true"><span></span></div>
 <p>{de ? 'Ich bin Daniel. In meinem Wohnzimmer läuft ein Raspberry Pi 5. Viele meiner Werkzeuge entstehen dort, weil ich sie selbst brauche. Was auch anderen helfen kann, veröffentliche ich hier.' : 'I’m Daniel. I run a Raspberry Pi 5 in my living room. Many of my tools start there because I need them myself. When something could be useful to someone else, I share it here.'}</p>
@@ -82,7 +87,18 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
 {projects.filter(project => project.topic === topic.id).map(project => <ProjectCard project={project} lang={lang}/>)}
 </div></section>)}
 </section>
-<aside id="olivera" tabindex="-1" aria-labelledby="olivera-title"><div><h2 id="olivera-title">OLIVERA</h2><p>{de ? 'Eigenständige Plattform rund um die Pacht von Olivenbäumen.' : 'An independent platform for olive tree leasing.'}</p></div>
+<aside id="olivera" tabindex="-1" aria-labelledby="olivera-title"><div><h2 id="olivera-title"><img class="olivera-logo" src="/olivera-logo-white.png" alt="OLIVERA" width="1600" height="427" loading="lazy"/></h2><p>{de ? 'Eigenständige Plattform rund um die Pacht von Olivenbäumen.' : 'An independent platform for olive tree leasing.'}</p></div>
 <a href={'https://www.oli-vera.eu/' + lang}>{de ? 'OLIVERA besuchen' : 'Visit OLIVERA'} ↗</a></aside></div></main>
-<footer><Wordmark /><a href="https://github.com/DanielEnki420">Daniel Enki · GitHub</a></footer>
+<footer>
+  <Wordmark />
+  <nav class="legal-links" aria-label={de ? 'Rechtliches' : 'Legal'}>
+    <a href={de ? '/impressum/' : '/en/imprint/'}>{de ? 'Impressum' : 'Legal notice'}</a>
+    <a href={de ? '/datenschutz/' : '/en/privacy/'}>{de ? 'Datenschutz' : 'Privacy'}</a>
+  </nav>
+  <a class="footer-github" href="https://github.com/DanielEnki420" aria-label="Daniel Enki · GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+      <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.22.48-2.69-.94-2.69-.94-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.58.82-2.14-.08-.2-.36-1.01.08-2.11 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.88c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.27.82 2.14 0 3.07-1.87 3.74-3.65 3.94.29.25.54.73.54 1.48v2.21c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
+    </svg>
+  </a>
+</footer>
 </body></html>
