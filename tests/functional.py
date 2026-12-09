@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Pages(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".woff2": "font/woff2"}
     soft_404 = False
 
     def send_error(self, code, message=None, explain=None):
@@ -114,6 +115,74 @@ def run(tmp):
                                         capture_output=True, text=True)
                 if failed.returncode != 1 or expected_error not in failed.stderr:
                     raise RuntimeError(f"design fixture did not fail as expected: {failed.stderr}")
+            def expect_image_failure(expected_error):
+                failed = subprocess.run([binary, "dist", served], env=env, timeout=5,
+                                        capture_output=True, text=True)
+                if failed.returncode != 1 or expected_error not in failed.stderr:
+                    raise RuntimeError(f"image fixture did not fail as expected: {failed.stderr}")
+
+            page.write_text(original)
+            if "/enki-160.webp 160w" not in original:
+                raise RuntimeError("responsive fixture missing expected srcset")
+            page.write_text(original.replace("/enki-160.webp 160w", "/enki-160.webp 161w", 1))
+            expect_image_failure("incorrect responsive srcset: enki.webp")
+            page.write_text(original)
+            variant = served / "enki-160.webp"
+            data = variant.read_bytes()
+            variant.unlink()
+            expect_image_failure("enki-160.webp")
+            variant.write_bytes(data[:-1])
+            expect_image_failure("truncated or invalid responsive WebP: enki-160.webp")
+            variant.write_bytes(data)
+            # Even a valid build must fail if a live variant is missing.
+            report("fixture-responsive-valid", 0, "up")
+            variant.unlink()
+            report("fixture-responsive-missing", 1, "down")
+            variant.write_bytes(data)
+            # Font checks must reject broken references and invalid containers.
+            font = served / "fonts/jost-latin-400.woff2"
+            font_data = font.read_bytes()
+            page.write_text(original.replace("/fonts/jost-latin-400.woff2", "/fonts/unknown.woff2"))
+            expect_image_failure("missing local font reference: fonts/jost-latin-400.woff2")
+            page.write_text(original)
+            font.unlink()
+            expect_image_failure("fonts/jost-latin-400.woff2")
+            font.write_bytes(font_data[:-1])
+            expect_image_failure("invalid WOFF2 length: fonts/jost-latin-400.woff2")
+            font.write_bytes(font_data)
+            report("fixture-font-valid", 0, "up")
+            font.unlink()
+            report("fixture-font-missing", 1, "down")
+            font.write_bytes(font_data)
+            # Check new favicon and lazy-loading contracts, including live delivery.
+            page.write_text(original.replace('href="/favicon.webp"', 'href="/enki.webp"', 1))
+            expect_image_failure("missing head link[rel='icon'][href='/favicon.webp']")
+            page.write_text(original)
+            preview = re.search(r'<img\b[^>]*\bclass="project-shot"[^>]*>', original)
+            if not preview or 'loading="lazy"' not in preview[0]:
+                raise RuntimeError("could not find lazy project preview to mutate")
+            page.write_text(original.replace(preview[0], preview[0].replace('loading="lazy"', 'loading="eager"'), 1))
+            expect_image_failure("project preview must use lazy loading")
+            page.write_text(original)
+            icon = served / "favicon.webp"
+            icon_data = icon.read_bytes()
+            icon.unlink()
+            expect_image_failure("favicon.webp")
+            icon.write_bytes(icon_data[:-1])
+            expect_image_failure("truncated or invalid responsive WebP: favicon.webp")
+            icon.write_bytes(icon_data)
+            variant = served / "projects/dwc-768.webp"
+            if variant.is_file():
+                marker = "/projects/dwc-768.webp 768w"
+                if marker not in original:
+                    raise RuntimeError("DWC 768px variant missing from HTML")
+                page.write_text(original.replace(marker, "/projects/dwc-768.webp 769w", 1))
+                expect_image_failure("incorrect responsive srcset: projects/dwc.webp")
+                page.write_text(original)
+            report("fixture-final-assets-valid", 0, "up")
+            icon.unlink()
+            report("fixture-favicon-missing", 1, "down")
+            icon.write_bytes(icon_data)
             page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)

@@ -1,13 +1,13 @@
 @font-face {
   font-family:'Jost';
-  src:url('../fonts/jost-latin-400.woff2?inline') format('woff2');
+  src:url('/fonts/jost-latin-400.woff2') format('woff2');
   font-style:normal;
   font-weight:400;
   font-display:swap;
 }
 @font-face {
   font-family:'Poiret One';
-  src:url('../fonts/poiret-one-latin-400.woff2?inline') format('woff2');
+  src:url('/fonts/poiret-one-latin-400.woff2') format('woff2');
   font-style:normal;
   font-weight:400;
   font-display:swap;
@@ -278,4 +278,10 @@ footer .footer-github {justify-self:end}
   footer:has(.footer-philosophy) > svg {grid-row:2;grid-column:1}
   footer:has(.footer-philosophy) .footer-github {grid-row:2;grid-column:2}
   footer:has(.footer-philosophy) .legal-links {grid-row:3;grid-column:1 / -1}
+}
+
+/* Art Deco — brand hierarchy */
+.cover h1 {
+  font-size: clamp(1.3rem, 3.2vw, 2.65rem);
+  line-height: 1.15;
 }

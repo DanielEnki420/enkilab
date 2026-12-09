@@ -4,6 +4,8 @@ import '../styles/site.css';
 import DecoFan from './DecoFan.astro';
 import ProjectCard from './ProjectCard.astro';
 import Wordmark from './Wordmark.astro';
+import responsiveImages from '../data/responsive-images.json';
+const logo = responsiveImages['/enki.webp'];
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const de = lang === 'de';
@@ -42,7 +44,7 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
   <meta property="og:image:alt" content={imageAlt}/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image:alt" content={imageAlt}/>
-  <link rel="icon" href="/enki.webp"/>
+  <link rel="icon" type="image/webp" sizes="48x48" href="/favicon.webp"/>
 </head>
 <body>
 <a class="skip" href="#projects">{de ? 'Direkt zu den Projekten' : 'Skip to projects'}</a>
@@ -55,7 +57,9 @@ const imageAlt = de ? 'Goldenes Enki-Emblem und ENKILAB-Schriftzug auf Smaragdgr
 <div class="crest">
   <DecoFan />
   <div class="crest-brand">
-    <img class="seal" src="/enki.webp" alt="" width="144" height="144"/>
+    <img class="seal" src="/enki.webp" srcset={logo.srcset}
+      sizes="(max-width: 800px) 80px, (max-width: 1280px) 10vw, 128px"
+      alt="" width={logo.width} height={logo.height}/>
     <a class="wordmark" href={home}><Wordmark /></a>
   </div>
   <DecoFan />

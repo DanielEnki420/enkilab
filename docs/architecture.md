@@ -2,7 +2,7 @@
 
 ## Publikation und Gestaltung
 
-Astro rendert beide Ausgaben aus einem gemeinsamen Katalog. Die deutsche Startseite benötigt keine Umleitung. Explizite Sprachlinks, Canonicals und hreflang verbinden die Ausgaben. Die Einträge kommen aus einer redaktionell gepflegten TypeScript-Datei. Ein GitHub-Ausfall blockiert weder Seitenaufrufe noch den lokalen Build. Die ausgelieferte Seite verwendet eingebettetes natives CSS und die eingebettete geometrische Schrift Jost für Überschriften. Die Wortmarke ENKILAB ist eine statische Vektorgrafik aus Poiret One. Der Fließtext verwendet die Systemschrift. Rust läuft beim Prüfen und im Monitoring.
+Astro rendert beide Ausgaben aus einem gemeinsamen Katalog. Die deutsche Startseite benötigt keine Umleitung. Explizite Sprachlinks, Canonicals und hreflang verbinden die Ausgaben. Die Einträge kommen aus einer redaktionell gepflegten TypeScript-Datei. Ein GitHub-Ausfall blockiert weder Seitenaufrufe noch den lokalen Build. Die ausgelieferte Seite verwendet eingebettetes natives CSS und lokal ausgelieferte WOFF2-Schriften ohne Base64-Einbettung; Jost dient für Überschriften. Die Wortmarke ENKILAB ist eine statische Vektorgrafik aus Poiret One. Der Fließtext verwendet die Systemschrift. Rust läuft beim Prüfen und im Monitoring.
 
 Die Gestaltung greift gedruckte Verzeichnisse der 1920er auf. Ein smaragdgrüner Titelbereich trägt das offizielle Enki-Emblem, Antikgold fasst den Einstieg und die Projektkacheln ein. Rauten und Doppellinien gliedern die Seite. Die Projektliste und die Fehlerseite zeigen elfenbeinfarbenen Text auf Anthrazit. Auf kleinen Displays wechselt die Liste auf eine Spalte. Das Emblem wurde aus Daniels vorhandener Datei `Art-déco-Emblem mit Enki-Profil.png` verkleinert und als WebP codiert.
 
@@ -33,3 +33,15 @@ Die lokalen Fixture-Prozesse starten ohne geerbte Produktionsvariablen und verwe
 ## Impressum und Datenschutz
 
 Die deutschen und englischen Rechtstexte sind über den Footer erreichbar. Für die lokale Vorschau können vollständiger Name, veröffentlichungsfähige Anschrift über `LEGAL_NAME` und `LEGAL_ADDRESS` in der ignorierten lokalen `.env` gesetzt werden. Der Build schreibt diese Angaben in das öffentliche HTML der Rechtstexte. Sie gehören nicht als Werte in das öffentliche Repository. Ohne vollständige Angaben erscheint der Entwurfsvermerk. Der Kontaktlink führt zum Humanitas-Formular. Bei einer bestätigten direkten Kontaktadresse kann zusätzlich `LEGAL_EMAIL` gesetzt werden. Vor der ersten Veröffentlichung die Angaben und die Datenschutzerklärung mit dem tatsächlich eingesetzten Hosting und Kontaktweg abgleichen und die freigegebenen Werte für den Produktionsbuild konfigurieren.
+
+## Responsive Bildressourcen
+
+Die Original-WebP-Dateien bleiben unverändert. `node scripts/responsive-images.mjs --generate` erzeugt kleinere Varianten (Logo 160/320 px, Projektbilder 320/640/768 px), ohne hochzuskalieren. Eine Projektvariante, die nicht kleiner ist, wird ausdrücklich ausgelassen. Das Manifest enthält Abmessungen, Dateigrößen und SHA-256-Prüfsummen; Astro verwendet `srcset` und `sizes`. Das Quality Gate prüft alle Manifestdateien mit Sharp auf vollständige Dekodierbarkeit, Abmessungen und Integrität. Rust prüft zusätzlich die erzeugten HTML-Referenzen und die WebP-Container im Build; die Live-Prüfung vergleicht alle verwendeten responsiven Bilddateien byteweise. Fehlende, abgeschnittene oder falsch referenzierte Varianten sind Fehler. Bei Bildänderungen das Manifest bewusst neu erzeugen und prüfen.
+
+## Lokale Schriftressourcen
+
+Jost und Poiret One werden unverändert aus `public/fonts/` ausgeliefert; `font-display: swap` bleibt erhalten. Die bestehenden SIL-OFL-Lizenzdateien bleiben erhalten. Rust prüft die lokalen Referenzen im Katalog, die WOFF2-Signatur und deklarierte Containerlänge. Die Live-Prüfung vergleicht beide ausgelieferten Fonts inklusive HTTP-Status und MIME-Typ mit dem geprüften Build. Gegenproben prüfen fehlende Dateien, falsche Referenzen und abgeschnittene Container. Dies ist keine vollständige Glyphen- oder Font-Decoder-Prüfung.
+
+## Initialer Datentransfer
+
+Alle Projektvorschaubilder verwenden natives Lazy Loading; das Enki-Emblem im Titelbereich bleibt ohne Lazy Loading. Ein separates 48 × 48 Pixel großes WebP-Favicon (maximal 4 KiB) ersetzt die bisherige Originalgrafik als Browser-Icon. Das Bildmanifest enthält auch seine Prüfsumme, Abmessungen und Dateigröße. Sharp prüft die vollständige Dekodierung; Rust prüft die eindeutige Icon-Referenz, den Container, das Größenbudget und Lazy Loading sowie die Live-Auslieferung der Bildressourcen. Neue Projektvarianten werden nur erzeugt, wenn sie nicht hochskalieren und Bytes sparen. Die ursprünglichen Bilder und vorhandenen Varianten bleiben beim einmaligen `--extend` unverändert. Tatsächlicher Datentransfer und Ladezeiten werden separat mit Lighthouse gemessen.

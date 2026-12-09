@@ -6,6 +6,7 @@ timeout 60 cargo fmt --all -- --check
 timeout 300 cargo clippy --workspace --all-targets --locked -- -D warnings
 timeout 180 cargo test --workspace --locked
 timeout 300 npm ci
+timeout 60 node scripts/responsive-images.mjs --verify
 timeout 120 npm run check
 timeout 180 npm run build
 timeout 180 cargo build --locked
