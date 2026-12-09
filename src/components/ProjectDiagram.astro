@@ -1,0 +1,38 @@
+---
+import type { Language } from '../data/projects';
+import ProjectMark from './ProjectMark.astro';
+
+interface Props { id: string; lang: Language }
+type Diagram = { title: string; steps: string[]; result: string };
+const { id, lang } = Astro.props;
+const diagrams: Record<string, { symbols: string[] } & Record<Language, Diagram>> = {
+  'correctness-checks': {
+    symbols: ['✓', '×'],
+    de: { title: 'Backup-Prüfung', steps: ['Archiv lesbar', 'Datenbank fehlt'], result: 'Prüfung fehlgeschlagen' },
+    en: { title: 'Backup check', steps: ['Archive readable', 'Database missing'], result: 'Check failed' },
+  },
+  notes: {
+    symbols: ['◇', '↓'],
+    de: { title: 'Notizen zusammenführen', steps: ['Apple-Notizen mit Bildern', 'Inhaltsverzeichnis erstellen'], result: 'Ein Pages-Dokument' },
+    en: { title: 'Combine notes', steps: ['Apple Notes with images', 'Build a table of contents'], result: 'One Pages document' },
+  },
+  atmotube: {
+    symbols: ['◇', '↓'],
+    de: { title: 'Luftqualität erfassen', steps: ['Atmotube PRO misst', 'Übertragung per Bluetooth'], result: 'Messwerte für Prometheus' },
+    en: { title: 'Measure air quality', steps: ['Atmotube PRO takes readings', 'Transfer over Bluetooth'], result: 'Readings for Prometheus' },
+  },
+};
+const entry = diagrams[id];
+const diagram = entry?.[lang];
+---
+{diagram
+  ? <div class="project-diagram">
+      <span class="project-diagram-title">{diagram.title}</span>
+      <ul>
+        {diagram.steps.map((step, index) =>
+          <li><span aria-hidden="true">{entry.symbols[index]}</span>{step}</li>
+        )}
+      </ul>
+      <strong>{diagram.result}</strong>
+    </div>
+  : <ProjectMark id={id}/>}

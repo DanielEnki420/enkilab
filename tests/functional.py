@@ -2,6 +2,7 @@
 import functools
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -46,14 +47,28 @@ def run(tmp):
                     raise RuntimeError("Kuma fixture failed to start")
                 time.sleep(0.02)
 
-            def report(token, expected, status):
+            def expect_push(args, token, expected, status):
                 before = log.read_text().splitlines() if log.exists() else []
-                result = subprocess.run([ROOT / "monitoring/report.sh", "fixture", ROOT / "dist",
-                                         str(site.server_port), portfile.read_text().strip(), token, binary],
-                                        env=env, timeout=65)
+                result = subprocess.run([ROOT / "monitoring/report.sh", *args], env=env, timeout=65)
                 pushes = log.read_text().splitlines()[len(before):]
                 if result.returncode != expected or len(pushes) != 1 or pushes[0].split("\t")[:2] != [token, status]:
                     raise RuntimeError(f"{token}: unexpected exit {result.returncode} or push {pushes}")
+
+            kuma_port = portfile.read_text().strip()
+
+            def report(token, expected, status):
+                expect_push(["fixture", ROOT / "dist", str(site.server_port), kuma_port, token, binary],
+                            token, expected, status)
+
+            for check_result, token, expected, state in (
+                ("success", "fixture-notify-ok", 0, "up"),
+                ("failure", "fixture-notify-failed", 1, "down"),
+                ("cancelled", "fixture-notify-cancelled", 1, "down"),
+                ("skipped", "fixture-notify-skipped", 1, "down"),
+                ("unknown", "fixture-notify-unknown", 1, "down"),
+                ("failure", "fixture-notify--okfalse", 3, "down"),
+            ):
+                expect_push(["fixture-notify", check_result, kuma_port, token], token, expected, state)
 
             report("fixture-valid", 0, "up")
             report("fixture--okfalse", 3, "up")
@@ -61,7 +76,29 @@ def run(tmp):
             report("fixture-soft404", 1, "down")
             Pages.soft_404 = False
             page = served / "en/index.html"
-            page.write_text(page.read_text().replace('href="/en/"', 'href="/"'))
+            original = page.read_text()
+            # The SHA check must reject a stale artifact before any HTTPS probe.
+            revision = re.search(r'<meta name="build-revision" content="([^"]+)"', original)
+            if not revision:
+                raise RuntimeError("English artifact is missing its build revision")
+            other_revision = "0" * 40 if revision[1] != "0" * 40 else "1" * 40
+            german_page = served / "index.html"
+            original_german = german_page.read_text()
+            german_page.write_text(re.sub(r'<meta name="build-revision" content="[^"]+"',
+                                          f'<meta name="build-revision" content="{other_revision}"',
+                                          original_german))
+            stale = subprocess.run([binary, "production", served, other_revision],
+                                   env=env, timeout=5, capture_output=True, text=True)
+            if stale.returncode != 1 or "en/index.html: artifact revision differs" not in stale.stderr:
+                raise RuntimeError("production verifier did not reject stale English artifact before fetching")
+            german_page.write_text(original_german)
+            page.write_text(original.replace("https://danielenki420.github.io/ferrum-nova/", "/"))
+            if subprocess.run([binary, "dist", served], env=env, timeout=5).returncode != 1:
+                raise RuntimeError("dist accepted a broken game link")
+            page.write_text(original.replace('aria-label="EnkiLab"', 'aria-label=""'))
+            if subprocess.run([binary, "dist", served], env=env, timeout=5).returncode != 1:
+                raise RuntimeError("dist accepted an unnamed wordmark")
+            page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)
             if result.returncode != 1:

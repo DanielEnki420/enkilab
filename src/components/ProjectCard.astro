@@ -1,0 +1,29 @@
+---
+import type { Language, Project } from '../data/projects';
+import ProjectDiagram from './ProjectDiagram.astro';
+
+interface Props {
+  project: Project;
+  lang: Language;
+  featured?: boolean;
+}
+
+const { project, lang, featured = false } = Astro.props;
+const de = lang === 'de';
+const name = project.id === 'humanism' && !de ? 'Humanism' : project.name;
+const sourceLabel = de ? 'Quellcode auf GitHub' : 'Source on GitHub';
+const Heading = featured ? 'h3' : 'h4';
+---
+<article id={featured ? undefined : project.id}>
+  <div class="project-visual">
+    {project.image
+      ? <img class="project-shot" src={project.image.url} alt={project.image[lang]} loading={featured ? "eager" : "lazy"} />
+      : <ProjectDiagram id={project.id} lang={lang}/>}
+  </div>
+  <div class="project-title"><Heading>{name}</Heading></div>
+  <p>{project[lang]}</p>
+  {project.repo && <div class="project-links">
+    {project.launch && <a class="source" href={project.launch.url} aria-label={project.launch[lang] + ' · ' + name}>{project.launch[lang]}</a>}
+    <a href={'https://github.com/DanielEnki420/' + project.repo} aria-label={sourceLabel + ' · ' + name}>{sourceLabel}</a>
+  </div>}
+</article>

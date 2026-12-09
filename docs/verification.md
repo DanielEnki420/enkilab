@@ -14,6 +14,17 @@ Lokale Umgebung am 8. Dezember 2026: macOS arm64, Node 22.23.4 und Rust 1.100.1.
 | Workflow | Actionlint 1.7.7 akzeptierte den Workflow. ShellCheck und Pyflakes waren beim Lint-Aufruf deaktiviert. |
 | Layout | Beide Sprachen wurden mit Headless Chromium über Loopback gerendert. Sichtkontrolle bei 320 Pixeln (Deutsch) und 1280 Pixeln (Englisch). |
 
+## Katalogabgleich am 9. Dezember 2026
+
+- Die elf eigenen öffentlichen Projekt-Repositories auf GitHub sind im Katalog enthalten. Das Profil-Repository ist im Footer verlinkt. Der einzige öffentliche Fork ist ausgelassen. AI World Championship steht mit Screenshot im Katalog. Das Repository ist privat. OLIVERA ist eine externe Plattform mit getrennten deutschen und englischen Zielen.
+- Alle 21 unterschiedlichen externen Links aus den beiden gebauten Seiten lieferten beim HTTPS-Abruf einen erfolgreichen Status. Bei OLIVERA stimmte die Sprache des Ziels mit der Katalogsprache überein. Der Abruf prüft die Erreichbarkeit der Ziele.
+- Headless Chromium bestätigte den sichtbaren Fokus, den Sprung zum Katalog, alle sechs Themenziele, deren Fokusübergabe und den Sprachwechsel bei 390 und 1280 Pixeln in beiden Sprachversionen. Die Links in den Kacheln haben projektspezifische zugängliche Namen.
+- Vor der nächsten Veröffentlichung die öffentlichen Repositories erneut auf Sichtbarkeit, Fork- und Archivstatus prüfen. Aus den erzeugten deutschen und englischen Seiten die Projekt-, Anleitungs- und Quellcodeziele mit HTTPS aufrufen und öffentliche App-Ziele bei Bedarf im Browser prüfen.
+
+## Stand für GitHub am 9. Dezember 2026
+
+Der aktuelle Arbeitsstand bestand das vollständige Pflichtgate. Der getrennte Meldeadapter wurde mit Erfolg, Fehler, Abbruch, übersprungener Prüfung, unbekanntem Status und abgelehnter Kuma-Bestätigung getestet. Die Live-Prüfroutine lehnte eine veraltete englische Build-Revision vor dem HTTPS-Aufruf ab. Für die SEO-Änderungen wurden die Metadaten beider Sprachseiten, die Zuordnung der Sitemap und das 1200 × 630 Pixel große Vorschaubild im erzeugten Build geprüft.
+
 ## Ausstehend und Grenzen
 
 GitHub Actions wurde lokal vorbereitet. GitHub-Runner, Pages-Berechtigungen, Umgebungsreview, Custom Domain, DNS, Produktions-Kuma und die tatsächliche Nachprüfung der veröffentlichten Website sind ungetestet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.

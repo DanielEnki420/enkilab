@@ -9,6 +9,7 @@ use std::{
 type Result<T> = std::result::Result<T, String>;
 const PAGES: [(&str, &str, &str); 2] = [("/", "index.html", "de"), ("/en/", "en/index.html", "en")];
 const REPOS: &[(&str, &str)] = &[
+    ("decolab", "decolab"),
     ("dwc", "dwc-grower-edition"),
     ("soil-coco", "soil-coco-grower-edition"),
     ("ferrum-nova", "ferrum-nova"),
@@ -16,6 +17,9 @@ const REPOS: &[(&str, &str)] = &[
     ("humanism", "humanism"),
     ("atmotube", "atmotube-prometheus"),
     ("notes", "apple-notes-to-pages"),
+    ("dns-blocklist-builder", "dns-blocklist-builder"),
+    ("faktenchecker", "faktenchecker"),
+    ("katzen-analyzer", "katzen-analyzer"),
 ];
 fn require<'a>(doc: &'a Html, query: &str) -> Result<ElementRef<'a>> {
     let selector = Selector::parse(query).map_err(|e| e.to_string())?;
@@ -34,16 +38,25 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         format!("html[lang='{lang}']"),
         format!("nav a[aria-current='page'][href='{home}']"),
         format!("link[rel=canonical][href='https://enkilab.eu{home}']"),
+        format!("#olivera a[href='https://www.oli-vera.eu/{lang}']"),
     ] {
         require(&doc, &query)?;
     }
     for query in [
+        "article#dwc a[href='https://danielenki420.github.io/dwc-grower-edition/']",
+        "article#soil-coco a[href='https://danielenki420.github.io/soil-coco-grower-edition/']",
+        "article#ferrum-nova a[href='https://danielenki420.github.io/ferrum-nova/']",
         "nav a[href='/']",
         "nav a[href='/en/']",
-        "main img[src='/enki.webp'][alt]",
-        "#projects article#ai-world-championship h3",
-        "#olivera a[href='https://www.oli-vera.eu/']",
-        "a[href='#projects']",
+        "main .crest img[src='/enki.webp'][alt]",
+        "header a.wordmark svg[aria-label='EnkiLab']",
+        "#projects article#ai-world-championship h4",
+        "article#ai-world-championship img[src='/projects/ai-world-championship.webp'][alt]",
+        ".featured img[src='/projects/decolab.webp'][alt]",
+        ".featured img[src='/projects/ferrum-nova.webp'][alt]",
+        "nav.topics a[href='#olivera']",
+        ".skip[href='#projects']",
+        "header .section-link[href='#projects']",
         "meta[name='build-revision'][content]",
     ] {
         require(&doc, query)?;
@@ -55,7 +68,7 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         )?;
     }
     for card in doc.select(&Selector::parse("#projects article").unwrap()) {
-        for tag in ["h3", "p"] {
+        for tag in ["h4", "p"] {
             let selector = Selector::parse(tag).unwrap();
             let text = card
                 .select(&selector)
@@ -70,14 +83,21 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
             }
         }
     }
-    let heading = require(&doc, "main h1")?.text().collect::<String>();
-    if heading.trim()
-        != if lang == "de" {
-            "Projektverzeichnis"
-        } else {
-            "Project directory"
-        }
+    if doc
+        .select(&Selector::parse(".featured article").unwrap())
+        .count()
+        != 4
     {
+        return Err("expected four featured projects".into());
+    }
+    for topic in ["homelab", "growing", "tools", "games", "education"] {
+        require(&doc, &format!("nav.topics a[href='#{topic}']"))?;
+        require(&doc, &format!("#projects section#{topic}"))?;
+    }
+    let heading = require(&doc, "main h1[lang=en]")?
+        .text()
+        .collect::<String>();
+    if heading.trim() != "Independent Engineering & Open Source" {
         return Err(format!("wrong heading for {lang}"));
     }
     if doc
@@ -102,9 +122,21 @@ fn validate(root: &Path) -> Result<()> {
     let missing = Html::parse_document(&html(root, "404.html")?);
     require(&missing, "main a[href='/']")?;
     require(&missing, "main [lang=en] a[href='/en/']")?;
-    let image = read(root, "enki.webp")?;
-    if image.get(..4) != Some(b"RIFF") || image.get(8..12) != Some(b"WEBP") {
-        return Err("invalid emblem".into());
+    for name in [
+        "enki.webp",
+        "projects/decolab.webp",
+        "projects/ferrum-nova.webp",
+        "projects/dwc.webp",
+        "projects/soil-coco.webp",
+        "projects/dns-blocklist-builder.webp",
+        "projects/faktenchecker.webp",
+        "projects/humanism.webp",
+        "projects/ai-world-championship.webp",
+    ] {
+        let image = read(root, name)?;
+        if image.get(..4) != Some(b"RIFF") || image.get(8..12) != Some(b"WEBP") {
+            return Err(format!("invalid WebP: {name}"));
+        }
     }
     Ok(())
 }
@@ -169,15 +201,35 @@ fn live(root: &Path, base: &str) -> Result<()> {
         &read(root, "404.html")?,
     )
 }
+fn validate_revision(root: &Path, revision: &str) -> Result<()> {
+    if revision.len() != 40 || !revision.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("expected a full commit SHA".into());
+    }
+    for (_, file, _) in PAGES {
+        let doc = Html::parse_document(&html(root, file)?);
+        let marker = require(&doc, "meta[name='build-revision']")?;
+        if marker.attr("content") != Some(revision) {
+            return Err(format!(
+                "{file}: artifact revision differs from the workflow commit"
+            ));
+        }
+    }
+    Ok(())
+}
 fn run(args: &[String]) -> Result<()> {
     match args {
         [cmd, dir] if cmd == "dist" => validate(Path::new(dir)),
         [cmd, dir] if cmd == "production" => live(Path::new(dir), "https://enkilab.eu"),
+        [cmd, dir, revision] if cmd == "production" => {
+            let root = Path::new(dir);
+            validate_revision(root, revision)?;
+            live(root, "https://enkilab.eu")
+        }
         [cmd, dir, port] if cmd == "fixture" => {
             let port = port.parse::<u16>().map_err(|_| "invalid loopback port")?;
             live(Path::new(dir), &format!("http://127.0.0.1:{port}"))
         }
-        _ => Err("usage: enkilab-check dist DIR | fixture DIR PORT | production DIR".into()),
+        _ => Err("usage: enkilab-check dist DIR | fixture DIR PORT | production DIR [SHA]".into()),
     }
 }
 fn main() -> ExitCode {

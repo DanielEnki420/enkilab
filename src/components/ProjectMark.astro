@@ -1,0 +1,20 @@
+---
+const marks: Record<string, string> = {
+  decolab: 'M6 4h28v13H6zM6 23h28v13H6zM11 10h4m-4 19h4m8-19h6m-6 19h6',
+  'ai-world-championship': 'M12 5h16v9a8 8 0 0 1-16 0zM12 8H5v4a7 7 0 0 0 8 7m15-11h7v4a7 7 0 0 1-8 7m-7 3v10m-9 4h18m-14-4h10',
+  dwc: 'M20 3C14 12 9 17 9 24a11 11 0 0 0 22 0c0-7-5-12-11-21ZM14 26a6 6 0 0 0 6 6',
+  'soil-coco': 'M20 35V19m0 7C10 26 6 21 5 13c9 0 15 4 15 13Zm0-6c0-8 5-13 15-15-1 9-5 15-15 15ZM7 35h26',
+  'ferrum-nova': 'M20 3l2 8 8 2-8 2-2 8-2-8-8-2 8-2ZM3 35l10-11 5 6 8-8 11 13ZM9 35h22',
+  'correctness-checks': 'M7 5h26v30H7zM12 15l4 4 10-9m-14 17h16',
+  humanism: 'M20 10c-4-4-10-5-16-3v25c6-2 12-1 16 3 4-4 10-5 16-3V7c-6-2-12-1-16 3Zm0 0v25m-11-20 6 1m10 0 6-1',
+  atmotube: 'M4 13h20a4 4 0 1 0-4-4M4 20h30a4 4 0 1 0-4-4M4 27h20a4 4 0 1 1-4 4',
+  'dns-blocklist-builder': 'M20 4l13 5v10c0 8-5 13-13 17-8-4-13-9-13-17V9zM14 20h12',
+  faktenchecker: 'M26 26l9 9M28 17a11 11 0 1 1-22 0 11 11 0 0 1 22 0Zm-16 0 4 4 7-8',
+  'katzen-analyzer': 'M4 23h6l4-9 5 17 5-23 5 15h7',
+  notes: 'M9 4h15l7 7v25H9zM24 4v8h7M14 18h12m-12 6h12m-12 6h7',
+};
+const { id } = Astro.props;
+---
+<svg class="project-mark" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+  <path d={marks[id]}/>
+</svg>
