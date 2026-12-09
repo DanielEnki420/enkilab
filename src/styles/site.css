@@ -82,18 +82,20 @@ nav [aria-current] {text-decoration:underline;text-decoration-color:var(--gold);
 .deco-rule span {width:.75rem;aspect-ratio:1;border:3px double currentColor;transform:rotate(45deg)}
 .crest {
   display:grid;
-  --seal-size:clamp(2.15rem,6.6vw,5.25rem);
-  grid-template-columns:minmax(0,1fr) var(--seal-size) auto var(--seal-size) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;
-  gap:clamp(.25rem,1.35vw,1rem);
-  max-width:38rem;
-  margin:0 auto .8rem;
+  gap:clamp(.45rem,2vw,1.5rem);
+  max-width:28rem;
+  margin:0 auto .6rem;
 }
+.crest-brand {display:grid;justify-items:center;gap:.15rem;min-width:0}
+.crest-brand .seal {width:clamp(5rem,10vw,8rem);height:auto}
+.crest-brand .wordmark svg {height:clamp(1.35rem,3vw,2.1rem)}
 .seal {width:100%;height:auto;display:block}
 .deco-fan {width:100%;color:var(--gold)}
 .deco-fan:last-child {transform:scaleX(-1)}
 h1 {font-size:clamp(1.85rem,4.6vw,4.2rem);line-height:1.08;letter-spacing:-.015em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
-.cover h1 {font-family:'Poiret One','Jost',system-ui,sans-serif;letter-spacing:.015em;text-transform:uppercase}
+.cover h1 {font-size:clamp(1.7rem,3.8vw,3.35rem);font-family:'Poiret One','Jost',system-ui,sans-serif;letter-spacing:.015em;text-transform:uppercase}
 .cover h1::before {
   content:"";
   display:block;
@@ -102,7 +104,7 @@ h1 {font-size:clamp(1.85rem,4.6vw,4.2rem);line-height:1.08;letter-spacing:-.015e
   border-top:3px double var(--gold);
 }
 .cover .deco-rule {margin-block:.85rem}
-.cover p {font-size:clamp(1rem,1.8vw,1.35rem);margin:.85rem auto 0}
+.cover p {font-size:clamp(1rem,1.4vw,1.15rem);margin:.65rem auto 0}
 .catalog {padding:3rem 0}
 h2 {font-size:clamp(1.9rem,3vw,2.7rem);margin:0 0 1.4rem;color:var(--gold)}
 #projects > h2,#highlights {text-align:center;margin-bottom:0}
@@ -120,7 +122,8 @@ h2 {font-size:clamp(1.9rem,3vw,2.7rem);margin:0 0 1.4rem;color:var(--gold)}
   grid-row:span 4;
   margin-bottom:var(--card-gap);
   border:3px double var(--gold);
-  border-radius:.85rem;
+  border-radius:0;
+  position:relative;
   text-align:center;
 }
 .entries article:last-child:nth-child(odd) {grid-column:2 / span 2}
@@ -132,7 +135,7 @@ h2 {font-size:clamp(1.9rem,3vw,2.7rem);margin:0 0 1.4rem;color:var(--gold)}
   background:var(--emerald);
   border-bottom:1px solid var(--gold);
 }
-.entries p {width:100%;margin:0 auto;padding:1.25rem clamp(1rem,3vw,2rem)}
+.entries p {width:100%;margin:0 auto;padding:1rem clamp(.85rem,2vw,1.35rem);text-align:left}
 .project-mark {width:2.6rem;height:2.6rem;color:var(--gold)}
 .entries .project-links {justify-content:center;align-content:end;padding:0 1rem 1rem}
 h3,h4 {font-size:clamp(1.45rem,2.4vw,2rem);margin:0}
@@ -154,7 +157,7 @@ footer {padding:1.4rem 0 2rem;border-top:1px solid var(--gold)}
   .cover-inner::after {right:.2rem}
 }
 .cover p + p {font-size:1rem}
-.cover p + a {display:inline-block;margin-top:1rem;color:var(--gold)}
+.cover p + a {display:inline-block;margin-top:.7rem;color:var(--gold)}
 
 .featured {margin-bottom:3.5rem}
 @media(min-width:62rem) {
@@ -166,7 +169,7 @@ footer {padding:1.4rem 0 2rem;border-top:1px solid var(--gold)}
   place-items:center;
   aspect-ratio:116 / 74;
   overflow:hidden;
-  border-radius:.65rem .65rem 0 0;
+  border-radius:0;
   background:var(--emerald);
 }
 .project-visual .project-mark {width:4rem;height:4rem}
@@ -193,9 +196,9 @@ footer {padding:1.4rem 0 2rem;border-top:1px solid var(--gold)}
 .topics a {color:var(--gold)}
 .topic {margin-top:2.5rem;scroll-margin-top:1rem}
 .topic > h3 {color:var(--gold);margin-bottom:1rem;text-align:center}
-.topic .entries {width:calc(85% + var(--card-gap) * .15);margin-inline:auto}
+.topic .entries {width:100%;margin-inline:auto}
 @media(max-width:34rem) {
-  .topic .entries {width:85%}
+  .topic .entries {width:100%}
 }
 @media(min-width:35rem) {
   #projects {
@@ -234,4 +237,45 @@ footer .footer-github {justify-self:end}
 @media(max-width:34rem) {
   footer:has(.legal-links) {grid-template-columns:1fr auto;gap:.25rem 1rem}
   footer .legal-links {grid-row:2;grid-column:1 / -1}
+}
+
+/* Flat, printed Art Deco details; overlays never intercept input or clip focus. */
+.entries article::after {
+  content:"";
+  position:absolute;
+  inset:-3px;
+  pointer-events:none;
+  z-index:1;
+  background:
+    linear-gradient(135deg,var(--ink) 0 7px,var(--gold) 7px 8px,var(--ink) 8px 10px,var(--gold) 10px 11px,transparent 11px) top left,
+    linear-gradient(225deg,var(--ink) 0 7px,var(--gold) 7px 8px,var(--ink) 8px 10px,var(--gold) 10px 11px,transparent 11px) top right,
+    linear-gradient(45deg,var(--ink) 0 7px,var(--gold) 7px 8px,var(--ink) 8px 10px,var(--gold) 10px 11px,transparent 11px) bottom left,
+    linear-gradient(315deg,var(--ink) 0 7px,var(--gold) 7px 8px,var(--ink) 8px 10px,var(--gold) 10px 11px,transparent 11px) bottom right;
+  background-size:16px 16px;
+  background-repeat:no-repeat;
+}
+.featured .project-title {min-height:3.75rem;padding:.65rem .75rem}
+.featured h3 {font-size:clamp(1.35rem,1.8vw,1.65rem)}
+.featured p {font-size:.95rem}
+.footer-philosophy {grid-column:1 / -1;text-align:center;padding:0 0 1rem;border-bottom:1px solid var(--gold)}
+.footer-philosophy p {max-width:none;margin:.4rem auto}
+.footer-stack {display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1rem;font-size:.85rem}
+.footer-stack span + span::before {content:"◆";color:var(--gold);font-size:.65em;margin-right:1rem}
+.footer-motto {color:var(--gold);font-size:.9rem;font-style:italic}
+@media(min-width:62rem) {
+  .topic .entries {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .topic .entries article,.topic .entries article:last-child:nth-child(odd) {grid-column:span 2}
+  .topic .entries article:last-child:nth-child(3n + 1) {grid-column:3 / span 2}
+  .topic .entries article:nth-last-child(2):nth-child(3n + 1) {grid-column:2 / span 2}
+  #projects > :is(#games,#education) {width:100%}
+  #projects > :is(#games,#education) .entries {grid-template-columns:1fr}
+  #projects > :is(#games,#education) .entries article {grid-column:1}
+}
+@media(max-width:34rem) {
+  .crest {gap:.4rem}
+  .footer-stack {gap:.35rem .7rem}
+  .footer-stack span + span::before {content:none}
+  footer:has(.footer-philosophy) > svg {grid-row:2;grid-column:1}
+  footer:has(.footer-philosophy) .footer-github {grid-row:2;grid-column:2}
+  footer:has(.footer-philosophy) .legal-links {grid-row:3;grid-column:1 / -1}
 }

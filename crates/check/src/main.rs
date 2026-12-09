@@ -48,8 +48,10 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         "article#ferrum-nova a[href='https://danielenki420.github.io/ferrum-nova/']",
         "nav a[href='/']",
         "nav a[href='/en/']",
-        "main .crest img[src='/enki.webp'][alt] + a.wordmark",
-        "main .crest a.wordmark + img[src='/enki.webp'][alt]",
+        "main .crest img",
+        "main .crest .crest-brand img.seal[src='/enki.webp'][alt] + a.wordmark",
+        "footer .footer-philosophy .footer-stack",
+        "footer .footer-philosophy .footer-motto",
         "main .crest a.wordmark svg[aria-label='EnkiLab']",
         "#projects article#ai-world-championship h4",
         "article#ai-world-championship img[src='/projects/ai-world-championship.webp'][alt]",
@@ -94,6 +96,25 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
     for topic in ["homelab", "growing", "tools", "games", "education"] {
         require(&doc, &format!("nav.topics a[href='#{topic}']"))?;
         require(&doc, &format!("#projects section#{topic}"))?;
+    }
+    let motto = require(&doc, "footer .footer-motto")?
+        .text()
+        .collect::<String>();
+    if motto.trim() != "Verify the result, not the response." {
+        return Err("incorrect footer motto".into());
+    }
+    let stack = doc
+        .select(&Selector::parse("footer .footer-stack span").unwrap())
+        .map(|element| element.text().collect::<String>())
+        .collect::<Vec<_>>();
+    if stack
+        != [
+            "Built with Astro",
+            "Validated with Rust",
+            "Correctness Checks",
+        ]
+    {
+        return Err("incorrect footer technology labels".into());
     }
     let heading = require(&doc, "main h1[lang=en]")?
         .text()

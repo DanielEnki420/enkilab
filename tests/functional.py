@@ -98,6 +98,22 @@ def run(tmp):
             page.write_text(original.replace('aria-label="EnkiLab"', 'aria-label=""'))
             if subprocess.run([binary, "dist", served], env=env, timeout=5).returncode != 1:
                 raise RuntimeError("dist accepted an unnamed wordmark")
+            emblem = re.search(r'<img\b[^>]*\bclass="seal"[^>]*>', original)
+            if not emblem:
+                raise RuntimeError("could not find the crest emblem to mutate")
+            for mutated, expected_error in (
+                (original.replace(emblem[0], emblem[0] * 2, 1), "duplicate main .crest img"),
+                (original.replace(emblem[0], "", 1), "missing main .crest img"),
+                (original.replace("Verify the result, not the response.", "Wrong motto", 1),
+                 "incorrect footer motto"),
+            ):
+                if mutated == original:
+                    raise RuntimeError("design fixture failed to mutate the artifact")
+                page.write_text(mutated)
+                failed = subprocess.run([binary, "dist", served], env=env, timeout=5,
+                                        capture_output=True, text=True)
+                if failed.returncode != 1 or expected_error not in failed.stderr:
+                    raise RuntimeError(f"design fixture did not fail as expected: {failed.stderr}")
             page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)

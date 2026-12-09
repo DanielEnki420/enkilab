@@ -13,6 +13,26 @@ const de = lang === 'de';
 const name = project.id === 'humanism' && !de ? 'Humanism' : project.name;
 const sourceLabel = de ? 'Quellcode auf GitHub' : 'Source on GitHub';
 const Heading = featured ? 'h3' : 'h4';
+const summaries: Record<string, Record<Language, string>> = {
+  decolab: {
+    de: 'Raspberry-Pi-Homelab mit Monitoring und nächtlichen Wiederherstellungstests.',
+    en: 'Raspberry Pi homelab with monitoring and nightly restore tests.',
+  },
+  'ferrum-nova': {
+    de: 'Echtzeitstrategiespiel für den Browser, entwickelt mit Rust und Bevy.',
+    en: 'A browser-based real-time strategy game built with Rust and Bevy.',
+  },
+  dwc: {
+    de: 'Offline-Nährstoffrechner und Kulturtagebuch für Deep Water Culture.',
+    en: 'Offline nutrient calculator and grow diary for Deep Water Culture.',
+  },
+  'correctness-checks': {
+    de: 'Monitoring, das die tatsächliche Funktion statt nur die Erreichbarkeit prüft.',
+    en: 'Monitoring that checks actual functionality, not just availability.',
+  },
+};
+const summary = featured ? summaries[project.id]?.[lang] : project[lang];
+if (!summary) throw new Error(`Missing project summary: ${project.id} (${lang})`);
 ---
 <article id={featured ? undefined : project.id}>
   <div class="project-visual">
@@ -21,7 +41,7 @@ const Heading = featured ? 'h3' : 'h4';
       : <ProjectDiagram id={project.id} lang={lang}/>}
   </div>
   <div class="project-title"><Heading>{name}</Heading></div>
-  <p>{project[lang]}</p>
+  <p>{summary}</p>
   {project.repo && <div class="project-links">
     {project.launch && <a class="source" href={project.launch.url} aria-label={project.launch[lang] + ' · ' + name}>{project.launch[lang]}</a>}
     <a href={'https://github.com/DanielEnki420/' + project.repo} aria-label={sourceLabel + ' · ' + name}>{sourceLabel}</a>
