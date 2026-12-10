@@ -46,6 +46,21 @@ jobs:
           for file in LICENSE lib/common.sh lib/kuma-response.py tests/kuma-stub.py; do
             curl -fsS --max-time 30 "https://raw.githubusercontent.com/DanielEnki420/correctness-checks/$pin/$file" | cmp "$file" -
           done
+      - name: Build and verify production legal pages
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          LEGAL_NAME: ${{ secrets.LEGAL_NAME }}
+          LEGAL_ADDRESS: ${{ secrets.LEGAL_ADDRESS }}
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          timeout 180 npm run build
+          python3 scripts/check-legal-pages.py
+      - name: Check final Pages artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        run: |
+          timeout 30 target/debug/enkilab-check dist dist
+          timeout 180 python3 tests/functional.py
+          timeout 120 gitleaks dir --redact dist
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
