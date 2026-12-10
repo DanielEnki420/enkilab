@@ -32,9 +32,9 @@ Die lokalen Fixture-Prozesse starten ohne geerbte Produktionsvariablen und verwe
 
 ## Impressum und Datenschutz
 
-Die deutschen und englischen Rechtstexte sind über den Footer erreichbar. Für die lokale Vorschau können vollständiger Name, veröffentlichungsfähige Anschrift über `LEGAL_NAME` und `LEGAL_ADDRESS` in der ignorierten lokalen `.env` gesetzt werden. Der Build schreibt diese Angaben in das öffentliche HTML der Rechtstexte. Sie gehören nicht als Werte in das öffentliche Repository. Ohne vollständige Angaben erscheint der Entwurfsvermerk. Der Kontaktlink führt zum Humanitas-Formular. Bei einer bestätigten direkten Kontaktadresse kann zusätzlich `LEGAL_EMAIL` gesetzt werden. Vor der ersten Veröffentlichung die Angaben und die Datenschutzerklärung mit dem tatsächlich eingesetzten Hosting und Kontaktweg abgleichen und die freigegebenen Werte für den Produktionsbuild konfigurieren.
+Die deutschen und englischen Rechtstexte sind über den Footer erreichbar. Für die lokale Vorschau kommen Name, Anschrift und öffentliche Kontaktadresse aus der ignorierten `.env` (`LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_EMAIL`). Astro schreibt die Angaben in das öffentliche HTML. Fehlt eine Angabe, erscheint der Entwurfsvermerk.
 
-Für den manuellen Pages-Publish auf `main` müssen die Repository-Secrets `LEGAL_NAME` und `LEGAL_ADDRESS` gesetzt sein. Nach dem Qualitätslauf baut der Workflow mit diesen Werten erneut und prüft Anbietername und Anschrift auf beiden Impressums- und Datenschutzseiten. Erst danach lädt er das geprüfte Artefakt hoch.
+Für den manuellen Pages-Publish auf `main` müssen die Repository-Secrets `LEGAL_NAME`, `LEGAL_ADDRESS` und `LEGAL_EMAIL` gesetzt sein. Nach dem Qualitätslauf baut der Workflow mit diesen Werten erneut und prüft Anbietername, Anschrift und E-Mail-Link auf beiden Impressums- und Datenschutzseiten. Erst danach lädt er das geprüfte Artefakt hoch.
 
 ## Responsive Bildressourcen
 
