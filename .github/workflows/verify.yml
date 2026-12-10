@@ -51,6 +51,7 @@ jobs:
         env:
           LEGAL_NAME: ${{ secrets.LEGAL_NAME }}
           LEGAL_ADDRESS: ${{ secrets.LEGAL_ADDRESS }}
+          LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
           ASTRO_TELEMETRY_DISABLED: '1'
         run: |
           timeout 180 npm run build
