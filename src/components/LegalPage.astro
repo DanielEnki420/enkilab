@@ -14,6 +14,9 @@ const name = getSecret('LEGAL_NAME')?.trim();
 const address = getSecret('LEGAL_ADDRESS')?.trim();
 const email = getSecret('LEGAL_EMAIL')?.trim();
 const complete = Boolean(name && address && email);
+// Postanschrift als numerische HTML-Zeichen: im Browser normal sichtbar und kopierbar,
+// im Quelltext aber kein Klartext fuer einfache Adress-Sammler.
+const entities = (text: string) => [...text].map((c) => `&#${c.codePointAt(0)};`).join('');
 const githubPrivacy = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 const counterpart = imprint ? (de ? '/en/imprint/' : '/impressum/') : (de ? '/en/privacy/' : '/datenschutz/');
 ---
@@ -37,7 +40,7 @@ const counterpart = imprint ? (de ? '/en/imprint/' : '/impressum/') : (de ? '/en
     : 'Draft for local preview. Confirmed operator and contact details are pending.'}</p>}
   {imprint && <p>{de ? 'Auf EnkiLab stelle ich meine Projekte vor.' : 'I use EnkiLab to share my projects.'}</p>}
   <h2>{imprint ? (de ? 'Anbieter und Kontakt' : 'Operator and contact') : (de ? 'Verantwortlicher' : 'Data controller')}</h2>
-  {name && address && <address>{name}<br/><span>{address}</span></address>}
+  {name && address && <address><Fragment set:html={entities(name)}/><br/><span set:html={entities(address)}/></address>}
   {email && <p>{de ? 'E-Mail' : 'Email'} · <a href={'mailto:' + email}>{email}</a></p>}
   {!imprint && (de
     ? <>
