@@ -13,6 +13,10 @@ on:
         description: 'Privaten Kuma-Zugang ohne Veröffentlichung prüfen'
         type: boolean
         default: false
+      test_kuma_delivery:
+        description: 'Testmeldung an Kuma senden und Empfang bestätigen'
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -27,6 +31,11 @@ jobs:
     env:
       PUBLIC_BUILD_REVISION: ${{ github.sha }}
     steps:
+      - name: Reject combined Pages publish and Kuma delivery test
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && inputs.test_kuma_delivery
+        run: |
+          echo "Select either Pages publishing or the Kuma delivery test." >&2
+          exit 2
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
@@ -130,7 +139,7 @@ jobs:
     if: >-
       always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       (needs.deploy.result == 'success' ||
-      (inputs.check_monitoring && !inputs.publish && needs.quality.result == 'success'))
+      (!inputs.publish && (inputs.check_monitoring || inputs.test_kuma_delivery) && needs.quality.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: production-monitoring
@@ -139,7 +148,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        if: inputs.publish
+        if: inputs.publish || inputs.test_kuma_delivery
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -152,7 +161,7 @@ jobs:
           args: --accept-dns=true
           use-cache: 'false'
       - name: Check private Kuma HTTPS connectivity
-        if: ${{ !inputs.publish }}
+        if: inputs.check_monitoring && !inputs.publish
         env:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
         run: |
@@ -168,3 +177,9 @@ jobs:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
           CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
         run: monitoring/report.sh notify "$CHECK_RESULT"
+      - name: Send Kuma test notification and confirm delivery
+        if: inputs.test_kuma_delivery && !inputs.publish
+        env:
+          KUMA_BASE: ${{ secrets.KUMA_BASE }}
+          CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
+        run: monitoring/report.sh notify delivery-test

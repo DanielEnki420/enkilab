@@ -49,6 +49,7 @@ trap 'rm -rf "$work"' EXIT
   if [[ $mode == notify || $mode == fixture-notify ]]; then
     case "$check_status" in
       success) cc_ok "Published EnkiLab check passed" ;;
+      delivery-test) cc_ok "EnkiLab Kuma delivery test" ;;
       failure|cancelled|skipped) cc_fail "Published EnkiLab check: $check_status" ;;
       *) cc_fail "Published EnkiLab check returned an unexpected status" ;;
     esac
