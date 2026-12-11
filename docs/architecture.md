@@ -28,6 +28,8 @@ Rust analysiert beide gerenderten HTML-Dokumente, prüft Sprachwechsel, Projektz
 4. Der Verifikationsjob checkt denselben SHA aus, baut den Rust-Validator neu und lädt die erwartete Site separat als reine Vergleichsdaten. Er prüft beide Sprachseiten auf den erwarteten SHA und vergleicht den veröffentlichten Inhalt. Dieser Job erhält keine Kuma-Secrets.
 5. Nach erfolgreichem Deployment meldet ein separater Job den Verifikationsstatus an Kuma. Der Meldejob lädt keine Build-Artefakte und startet den Adapter aus dem freigegebenen SHA. Nur ein erfolgreicher Prüfjob ergibt `up`. Auch fehlgeschlagene Download-, Build- oder Vorbereitungsschritte ergeben `down`. Ein kompletter Workflow-Abbruch oder Runner-Ausfall kann die Meldung verhindern. Ein unabhängiger Heartbeat-Alarm deckt fehlende Zustellungen ab.
 
+Für einen manuellen Zustelltest den EnkiLab-Workflow auf `main` mit `test_kuma_delivery=true` und `publish=false` starten. Nach erfolgreicher Qualitätsprüfung sendet der Runner über Tailscale einen als Test gekennzeichneten `up`-Heartbeat an den bestehenden EnkiLab-Monitor und prüft die Empfangsbestätigung. Der Test aktualisiert damit den Status des Monitors. Die Kombination mit `publish=true` bricht vor der Veröffentlichung ab. `check_monitoring=true` allein prüft den HTTPS-Zugang.
+
 Die lokalen Fixture-Prozesse starten ohne geerbte Produktionsvariablen und verwenden temporäre Push-Tokens. Der Produktionsmodus hat ein festes HTTPS-Ziel. Für regelmäßig wiederholtes externes Monitoring kann der Betreiber denselben Produktionsadapter mit Prüfbinary und dist des freigegebenen Builds ausführen. Intervall und Kuma-Heartbeat sind dabei gemeinsam einzurichten.
 
 ## Impressum und Datenschutz

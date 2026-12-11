@@ -63,6 +63,8 @@ def run(tmp):
 
             for check_result, token, expected, state in (
                 ("success", "fixture-notify-ok", 0, "up"),
+                ("delivery-test", "fixture-delivery-test", 0, "up"),
+                ("delivery-test", "fixture-delivery-test--okfalse", 3, "up"),
                 ("failure", "fixture-notify-failed", 1, "down"),
                 ("cancelled", "fixture-notify-cancelled", 1, "down"),
                 ("skipped", "fixture-notify-skipped", 1, "down"),
