@@ -54,7 +54,7 @@ Das Emblem im Titelbereich lädt mit `fetchpriority="high"` und ohne Lazy Loadin
 
 ## security.txt
 
-`public/security.txt` nennt Impressum (DE/EN) als Kontakt, bevorzugte Sprachen, die [Sicherheitsrichtlinie](../SECURITY.md) und ein festes `Expires`. Die E-Mail-Adresse bleibt außerhalb des Repositorys. Die fixierte `actions/upload-pages-artifact` packt mit `--exclude=".[^/]*"` und lässt `.well-known/` weg (mit GNU tar nachgestellt). Die Datei liegt daher unter `/security.txt`, das RFC 9116 für ältere Clients zulässt; `Canonical` verweist auf genau diese Adresse. Ein Umbau des Upload-Schritts für `/.well-known/` ist bewusst einer eigenen Änderung vorbehalten.
+`public/security.txt` nennt als Kontakt zuerst die private Schwachstellenmeldung von GitHub, danach das Impressum (DE/EN), bevorzugte Sprachen, die [Sicherheitsrichtlinie](../SECURITY.md) und ein festes `Expires`. Die E-Mail-Adresse bleibt außerhalb des Repositorys. Die fixierte `actions/upload-pages-artifact` packt mit `--exclude=".[^/]*"` und lässt `.well-known/` weg (mit GNU tar nachgestellt). Die Datei liegt daher unter `/security.txt`, das RFC 9116 für ältere Clients zulässt; `Canonical` verweist auf genau diese Adresse. Ein Umbau des Upload-Schritts für `/.well-known/` ist bewusst einer eigenen Änderung vorbehalten.
 
 Der Build-Check lehnt fehlende HTTPS-Kontakte, ein falsches `Canonical`, ein ungültiges, abgelaufenes oder mehr als 366 Tage entferntes `Expires` ab. Die Live-Prüfung vergleicht die Datei byteweise und meldet zusätzlich ab 30 Tagen vor Ablauf `down`, damit Kuma rechtzeitig an die Verlängerung erinnert. Die Prüfzeit lässt sich für Tests mit `ENKILAB_CHECK_NOW` (Unix-Sekunden) festlegen.
 
