@@ -1,5 +1,6 @@
 ---
 import SiteIcons from "./SiteIcons.astro";
+import SecurityPolicy from "./SecurityPolicy.astro";
 import { getSecret } from 'astro:env/server';
 import type { Language } from '../data/projects';
 import '../styles/site.css';
@@ -24,6 +25,7 @@ const counterpart = imprint ? (de ? '/en/imprint/' : '/impressum/') : (de ? '/en
 <html lang={lang}>
 <head>
   <meta charset="utf-8"/>
+  <SecurityPolicy />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex"/>
   <title>{title} · EnkiLab</title>

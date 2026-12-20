@@ -1,0 +1,8 @@
+---
+// GitHub Pages cannot send response headers, so the policy is delivered as a meta element.
+// It must precede every style and link element. Only production builds carry it, because
+// the Astro dev server injects its own client scripts. frame-ancestors is not available here.
+const CONTENT_SECURITY_POLICY =
+  "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+---
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY}/>}
