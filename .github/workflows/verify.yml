@@ -82,11 +82,25 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
           path: dist
+          # Ships /.well-known/security.txt; enkilab-check rejects every other hidden path in dist.
+          include-hidden-files: true
+      - name: Check Pages archive contains exactly the allowed hidden path
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          entries=$(tar -tf "$RUNNER_TEMP/artifact.tar")
+          grep -qx './.well-known/security.txt' <<< "$entries"
+          grep -qx './security.txt' <<< "$entries"
+          if grep -E '(^|/)\.[^/]' <<< "$entries" | grep -vxE '\./\.well-known/(security\.txt)?'; then
+            echo "Unexpected hidden path in the Pages archive" >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
           name: verify-published
           path: dist/
+          include-hidden-files: true
           if-no-files-found: error
   production-config:
     needs: quality

@@ -54,6 +54,12 @@ In Chromium über Loopback zeigte die Konsole keine CSP-Verstöße; beide Schrif
 - Die private Schwachstellenmeldung ist eingeschaltet (`GET /private-vulnerability-reporting` lieferte `enabled: true`); die Security-Seite zeigt „Report a vulnerability“, ohne Anmeldung leitet das Formular zum Login um. Squash- und Rebase-Merges sind in den Repository-Einstellungen abgeschaltet, Merge-Commits erlaubt. Gemergte Branches werden automatisch gelöscht (`delete_branch_on_merge: true`). `.github/dependabot.yml` ist mit Ruby als YAML geprüft; die Schlüssel `cooldown` (1–90 Tage) und `interval: monthly` entsprechen der Dependabot-Referenz. Ob GitHub die Datei annimmt, zeigt sich erst nach dem Merge auf `main` unter Insights → Dependency graph → Dependabot.
 - Ein Advisor empfahl, keine Ausnahme einzutragen, auf die strikte Aktualitätsprüfung zu verzichten und den Notweg zu dokumentieren.
 
+## security.txt unter /.well-known/ am 20. Dezember 2026
+
+`scripts/quality.sh` lief vollständig durch. Neue gezielte Gegenproben lehnten ab: abweichende und fehlende `.well-known`-Kopie (live bestätigtes `down`), fehlende `.well-known`-Zeile in `Canonical`, versteckte Pfade `.env`, `projects/.DS_Store`, `.well-known/other.txt` und `.git/config` sowie einen symbolischen Link im Artefakt. Vier absichtliche Abschwächungen des Validators (ohne Versteckt-Prüfung, ohne Gleichheitsprüfung, ohne Live-Abruf der `.well-known`-Adresse, ohne Link-Prüfung) ließen die Funktionstests jeweils scheitern.
+
+Die neue Archivprüfung wurde in einem Debian-Container mit GNU tar und denselben Argumenten wie `upload-pages-artifact` v5 ausgeführt: Mit `include-hidden-files: true` bestand sie, mit zusätzlicher `.env` und mit dem alten Ausschluss `--exclude=.[^/]*` schlug sie fehl. Ein Advisor bestätigte die Kopie statt Symlink oder Astro-Endpunkt und wies auf den fehlenden Schalter beim Vergleichsartefakt, die Archivprüfung und die Link-Prüfung hin; alle drei sind umgesetzt. Ob GitHub Pages `/.well-known/` ausliefert, belegt erst die Live-Prüfung des nächsten freigegebenen Pages-Laufs.
+
 ## Ausstehend und Grenzen
 
 Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.

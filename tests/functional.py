@@ -272,6 +272,8 @@ def run(tmp):
                 (security_text.replace("Canonical: https://enkilab.eu/security.txt",
                                        "Canonical: https://enkilab.eu/.well-known/security.txt"),
                  "security.txt: incorrect Canonical"),
+                (security_text.replace("Canonical: https://enkilab.eu/.well-known/security.txt\n", ""),
+                 "security.txt: incorrect Canonical"),
             ):
                 if mutated == security_text:
                     raise RuntimeError(f"security.txt fixture failed to mutate: {expected_error}")
@@ -283,6 +285,29 @@ def run(tmp):
             expect_image_failure("security.txt")
             report("fixture-security-missing", 1, "down")
             security.write_text(security_text)
+            # RFC 9116 location: identical copy, served live, and the only hidden path allowed.
+            well_known = served / ".well-known/security.txt"
+            if well_known.read_text() != security_text:
+                raise RuntimeError("artifact copies of security.txt differ")
+            well_known.write_text(security_text + "# drift\n")
+            expect_image_failure(".well-known/security.txt differs from security.txt")
+            well_known.unlink()
+            expect_image_failure(".well-known/security.txt")
+            report("fixture-well-known-missing", 1, "down")
+            well_known.write_text(security_text)
+            report("fixture-well-known-valid", 0, "up")
+            for stray in (".env", "projects/.DS_Store", ".well-known/other.txt", ".git/config"):
+                target = served / stray
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("x")
+                expect_image_failure(f"unexpected hidden path in artifact: {stray.split('/config')[0]}")
+                target.unlink()
+                if stray == ".git/config":
+                    target.parent.rmdir()
+            link = served / "projects/linked.webp"
+            link.symlink_to(served / "projects/dwc.webp")
+            expect_image_failure("unexpected symbolic link in artifact: projects/linked.webp")
+            link.unlink()
             page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)
