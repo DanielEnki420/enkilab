@@ -46,8 +46,15 @@ Lesender Abgleich von GitHub-API, DNS und HTTPS ohne Änderungen an Einstellunge
 
 In Chromium über Loopback zeigte die Konsole keine CSP-Verstöße; beide Schriften luden und alle sichtbaren Bilder wurden dargestellt. Ein Advisor empfahl die Ablage unter `/security.txt` statt eines Umbaus des Pages-Uploads in derselben Änderung sowie die festlegbare Prüfzeit.
 
+## Veröffentlichung und Repository-Schutz am 20. Dezember 2026
+
+- Der freigegebene Pages-Lauf [50671331662](https://github.com/DanielEnki420/enkilab/actions/runs/50671331662) veröffentlichte Revision `c4fbae9`. Alle Jobs von `quality` bis `notify` waren erfolgreich. Eine separate Abfrage bestätigte die Richtlinie auf allen sieben Seiten, `fetchpriority="high"` auf beiden Katalogseiten sowie `/security.txt` mit Status 200, `text/plain` und identischen Bytes.
+- Dependabot-Warnungen und -Sicherheitsupdates sind eingeschaltet. Beim Einschalten bestanden keine offenen Warnungen.
+- Das Ruleset `main` gilt für den Standardbranch ohne Ausnahmen. `GET /rules/branches/main` lieferte die vier erwarteten Regeln. Ein Push-Test auf `main` wurde nicht ausgeführt, weil er im Fehlerfall einen öffentlichen Commit erzeugen würde. GitHub ergänzte die Vorgabe `require_extra_approval_for_unattributed_changes: true`. Nach einer Drittquelle greift sie nur, wenn mindestens ein Approval verlangt ist; das ist hier nicht der Fall.
+- Ein Advisor empfahl, keine Ausnahme einzutragen, auf die strikte Aktualitätsprüfung zu verzichten und den Notweg zu dokumentieren.
+
 ## Ausstehend und Grenzen
 
-Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die neue Richtlinie und security.txt sind erst nach dem nächsten freigegebenen Pages-Lauf live; bis dahin prüft der wöchentliche Live-Check weiter mit dem Validator der veröffentlichten Revision. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
+Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
 
 Die weiteren Upstream-Fachsuiten und die Docker-Integration mit echtem Kuma wurden nicht ausgeführt. Die Layoutprüfung umfasst weder eine manuelle Screenreader-Prüfung noch eine vollständige WCAG-Bewertung. Die Scannerergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand.

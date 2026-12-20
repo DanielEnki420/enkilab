@@ -32,6 +32,18 @@ Für einen manuellen Zustelltest den EnkiLab-Workflow auf `main` mit `test_kuma_
 
 Die lokalen Fixture-Prozesse starten ohne geerbte Produktionsvariablen und verwenden temporäre Push-Tokens. Der Produktionsmodus hat ein festes HTTPS-Ziel. Seit dem 20. Dezember 2026 läuft eine wöchentliche Nachprüfung (Montag 05:23 UTC, Jobs `live-check` und `live-notify`). `live-check` liest die Build-Revision aus beiden Sprachseiten der Live-Website, verlangt einen einzigen Commit, der in `main` enthalten ist, baut genau diesen Commit wie ein Veröffentlichungslauf (mit den Rechtsangaben) und vergleicht alle Seiten, Bilder, Schriften und die Fehlerseite Byte für Byte mit https://enkilab.eu. Der Job erhält keine Kuma-Secrets. `live-notify` meldet nur dessen Ergebnis über den Adapter aus `main` an denselben Kuma-Push-Monitor wie die Veröffentlichung (Fenster 7 Tage). Ohne diesen Lauf wurde der Monitor nach jeder Woche ohne Veröffentlichung rot. Ein Merge ohne Veröffentlichung bleibt grün. `down` bedeutet: Die Live-Seite entspricht keinem veröffentlichten Commit von `main`, zum Beispiel nach einer Änderung der Rechtsangaben ohne neue Veröffentlichung oder wenn GitHub Pages andere Bytes ausliefert. Von Hand startet ein Lauf auf `main` mit `check_live=true` (ohne `publish` und `test_kuma_delivery`) dieselbe Prüfung.
 
+## Schutz von `main` und Dependabot
+
+Das Repository-Ruleset `main` gilt für den Standardbranch und hat keine Ausnahmen, auch nicht für Administratoren:
+
+- Änderungen nur per Pull Request, gemergt ausschließlich als Merge-Commit. Approvals sind nicht verlangt, weil der einzige Maintainer eigene PRs nicht freigeben kann.
+- Die Prüfung `quality` der GitHub-Actions-App (Integration 15368) muss erfolgreich sein. Der Branch muss dafür nicht auf dem neuesten Stand von `main` sein; den Gesamtstand prüft der Push-Lauf auf `main`.
+- Löschen und Force-Push von `main` sind gesperrt.
+
+Ein Override ist damit immer eine bewusste, protokollierte Änderung des Rulesets und nie ein stiller Admin-Merge. Notweg bei einem Ausfall externer Dienste, von denen `quality` abhängt (GitHub, raw.githubusercontent.com, Scanner-Downloads): das Ruleset unter Settings → Rules → Rulesets vorübergehend auf „Disabled“ stellen und danach wieder aktivieren.
+
+Dependabot-Warnungen und -Sicherheitsupdates sind eingeschaltet. Seine PRs brauchen keine Secrets, weil der PR-Pfad nur `quality` ausführt. Die per Commit fixierten Actions im Workflow decken die Sicherheitsupdates nicht ab; dafür wäre eine eigene `dependabot.yml` nötig. Der vendorte Correctness-Checks-Stand wird nicht von Dependabot verwaltet, siehe Abschnitt Correctness Checks.
+
 ## Content Security Policy
 
 GitHub Pages erlaubt keine eigenen Antwort-Header. Jede erzeugte HTML-Seite trägt deshalb direkt nach `charset` eine Richtlinie als `<meta http-equiv="Content-Security-Policy">`: `default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`. Astro bettet alles CSS ein (`inlineStylesheets: 'always'`); Hashes würden sich bei jedem Build ändern, ohne Skripte ist `'unsafe-inline'` für Styles vertretbar. Nur Produktionsbuilds setzen die Richtlinie, weil der Astro-Entwicklungsserver eigene Skripte einbindet.
