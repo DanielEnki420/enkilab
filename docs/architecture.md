@@ -32,6 +32,20 @@ Für einen manuellen Zustelltest den EnkiLab-Workflow auf `main` mit `test_kuma_
 
 Die lokalen Fixture-Prozesse starten ohne geerbte Produktionsvariablen und verwenden temporäre Push-Tokens. Der Produktionsmodus hat ein festes HTTPS-Ziel. Seit dem 20. Dezember 2026 läuft eine wöchentliche Nachprüfung (Montag 05:23 UTC, Jobs `live-check` und `live-notify`). `live-check` liest die Build-Revision aus beiden Sprachseiten der Live-Website, verlangt einen einzigen Commit, der in `main` enthalten ist, baut genau diesen Commit wie ein Veröffentlichungslauf (mit den Rechtsangaben) und vergleicht alle Seiten, Bilder, Schriften und die Fehlerseite Byte für Byte mit https://enkilab.eu. Der Job erhält keine Kuma-Secrets. `live-notify` meldet nur dessen Ergebnis über den Adapter aus `main` an denselben Kuma-Push-Monitor wie die Veröffentlichung (Fenster 7 Tage). Ohne diesen Lauf wurde der Monitor nach jeder Woche ohne Veröffentlichung rot. Ein Merge ohne Veröffentlichung bleibt grün. `down` bedeutet: Die Live-Seite entspricht keinem veröffentlichten Commit von `main`, zum Beispiel nach einer Änderung der Rechtsangaben ohne neue Veröffentlichung oder wenn GitHub Pages andere Bytes ausliefert. Von Hand startet ein Lauf auf `main` mit `check_live=true` (ohne `publish` und `test_kuma_delivery`) dieselbe Prüfung.
 
+## Content Security Policy
+
+GitHub Pages erlaubt keine eigenen Antwort-Header. Jede erzeugte HTML-Seite trägt deshalb direkt nach `charset` eine Richtlinie als `<meta http-equiv="Content-Security-Policy">`: `default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`. Astro bettet alles CSS ein (`inlineStylesheets: 'always'`); Hashes würden sich bei jedem Build ändern, ohne Skripte ist `'unsafe-inline'` für Styles vertretbar. Nur Produktionsbuilds setzen die Richtlinie, weil der Astro-Entwicklungsserver eigene Skripte einbindet.
+
+Rust prüft auf allen sieben HTML-Seiten genau eine Richtlinie mit exaktem Inhalt vor jedem `style`-, `link`- oder `script`-Element. Manifest-Links und `data:`-Verweise sind Fehler, weil die Richtlinie sie stillschweigend blockieren würde. Grenzen: Ein Meta-Element kann `frame-ancestors` nicht setzen, die Seite ist also nicht gegen Einbettung in fremde Frames geschützt. Das `apple-touch-icon` lädt das Betriebssystem außerhalb der Richtlinie.
+
+Das Emblem im Titelbereich lädt mit `fetchpriority="high"` und ohne Lazy Loading; Rust prüft beides.
+
+## security.txt
+
+`public/security.txt` nennt Impressum (DE/EN) als Kontakt, bevorzugte Sprachen, die [Sicherheitsrichtlinie](../SECURITY.md) und ein festes `Expires`. Die E-Mail-Adresse bleibt außerhalb des Repositorys. Die fixierte `actions/upload-pages-artifact` packt mit `--exclude=".[^/]*"` und lässt `.well-known/` weg (mit GNU tar nachgestellt). Die Datei liegt daher unter `/security.txt`, das RFC 9116 für ältere Clients zulässt; `Canonical` verweist auf genau diese Adresse. Ein Umbau des Upload-Schritts für `/.well-known/` ist bewusst einer eigenen Änderung vorbehalten.
+
+Der Build-Check lehnt fehlende HTTPS-Kontakte, ein falsches `Canonical`, ein ungültiges, abgelaufenes oder mehr als 366 Tage entferntes `Expires` ab. Die Live-Prüfung vergleicht die Datei byteweise und meldet zusätzlich ab 30 Tagen vor Ablauf `down`, damit Kuma rechtzeitig an die Verlängerung erinnert. Die Prüfzeit lässt sich für Tests mit `ENKILAB_CHECK_NOW` (Unix-Sekunden) festlegen.
+
 ## Impressum und Datenschutz
 
 Die deutschen und englischen Rechtstexte sind über den Footer erreichbar. Für die lokale Vorschau kommen Name, Anschrift und öffentliche Kontaktadresse aus der ignorierten `.env` (`LEGAL_NAME`, `LEGAL_ADDRESS`, `LEGAL_EMAIL`). Astro schreibt die Angaben in das öffentliche HTML. Fehlt eine Angabe, erscheint der Entwurfsvermerk.

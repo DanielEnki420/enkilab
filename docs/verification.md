@@ -31,8 +31,23 @@ Der erste öffentliche GitHub-Actions-Lauf auf `main` bestand das Qualitätsgate
 
 Der neue lokale Stand bestand die Pflichtprüfungen. Impressum und Datenschutz wurden in beiden Sprachen in der lokalen Vorschau geprüft. Die Anbieterdaten kommen aus der ignorierten lokalen `.env`. Der öffentliche Quellcode enthält dafür nur die Namen der Konfigurationsvariablen.
 
+## Live-Stand am 20. Dezember 2026
+
+Lesender Abgleich von GitHub-API, DNS und HTTPS ohne Änderungen an Einstellungen:
+
+- GitHub Pages baut per Workflow, Custom Domain `enkilab.eu` ist verifiziert, HTTPS ist erzwungen. Das Zertifikat gilt für `enkilab.eu` und `www.enkilab.eu` bis 9. März 2027. `www` und `http` leiten mit 301 auf `https://enkilab.eu/` um, eine unbekannte Adresse liefert die eigene Fehlerseite mit 404.
+- Ausgeliefert war Revision `f4a36ac`. Der Live-Check-Lauf [50623067545](https://github.com/DanielEnki420/enkilab/actions/runs/50623067545) war erfolgreich. Alle 20 externen Ziele der Katalogseiten antworteten mit 200.
+- DNS: vier A-Einträge von GitHub Pages, keine AAAA- und keine CAA-Einträge. SPF `-all` und DMARC `p=reject` verhindern Mailversand im Namen der Domain.
+- Repository: `main` ohne Branch-Schutz oder Ruleset. Die Environments `github-pages` und `production-monitoring` sind auf Branches beschränkt, haben aber keinen Pflichtreviewer. Secret Scanning und Push Protection sind aktiv, Dependabot-Warnungen und -Sicherheitsupdates nicht.
+
+## CSP, Emblem-Priorität und security.txt am 20. Dezember 2026
+
+`scripts/quality.sh` lief lokal vollständig durch (macOS arm64, Rust 1.100.1, Node 22.23.4, OSV-Scanner 2.7.1, Gitleaks 8.30.1). Sechs Rust-Unit-Tests bestanden, darunter Kalender-Rundlauf, ungültige `Expires`-Formate und die Reihenfolge der Richtlinie. Die funktionalen Gegenproben lehnten gezielt ab: fehlende, doppelte, veränderte und zu spät stehende Richtlinie, Manifest-Link, `data:`-Bild, fehlende Richtlinie auf Fehler-, Impressums- und Datenschutzseite, Emblem ohne `fetchpriority` oder mit Lazy Loading sowie bei security.txt abgelaufenes, zu fernes, ungültiges und doppeltes `Expires`, fehlenden oder unverschlüsselten Kontakt und falsches `Canonical`. Mit fester Prüfzeit 29 Tage vor Ablauf bestand der Build-Check und die Live-Prüfung meldete den Verlängerungsbedarf; 31 Tage vorher bestand auch sie. Eine fehlende security.txt ergab im Fixture bestätigtes `down`.
+
+In Chromium über Loopback zeigte die Konsole keine CSP-Verstöße; beide Schriften luden und alle sichtbaren Bilder wurden dargestellt. Ein Advisor empfahl die Ablage unter `/security.txt` statt eines Umbaus des Pages-Uploads in derselben Änderung sowie die festlegbare Prüfzeit.
+
 ## Ausstehend und Grenzen
 
-Pages-Berechtigungen, Umgebungsreview, Custom Domain, DNS, Produktions-Kuma und die Nachprüfung der veröffentlichten Website sind ungetestet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
+Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die neue Richtlinie und security.txt sind erst nach dem nächsten freigegebenen Pages-Lauf live; bis dahin prüft der wöchentliche Live-Check weiter mit dem Validator der veröffentlichten Revision. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
 
-Die weiteren Upstream-Fachsuiten und die Docker-Integration mit echtem Kuma wurden nicht ausgeführt. Die Layoutprüfung umfasst weder eine manuelle Screenreader-Prüfung noch eine vollständige WCAG-Bewertung. Die Scannerergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand. Es erfolgte keine Veröffentlichung.
+Die weiteren Upstream-Fachsuiten und die Docker-Integration mit echtem Kuma wurden nicht ausgeführt. Die Layoutprüfung umfasst weder eine manuelle Screenreader-Prüfung noch eine vollständige WCAG-Bewertung. Die Scannerergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand.

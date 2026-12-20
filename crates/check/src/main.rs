@@ -5,10 +5,26 @@ use std::{
     env, fs,
     path::Path,
     process::{Command, ExitCode},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 type Result<T> = std::result::Result<T, String>;
 const PAGES: [(&str, &str, &str); 2] = [("/", "index.html", "de"), ("/en/", "en/index.html", "en")];
+// Every generated HTML document carries the same policy as its first resource-relevant element.
+const HTML_DOCUMENTS: [&str; 7] = [
+    "index.html",
+    "en/index.html",
+    "404.html",
+    "impressum/index.html",
+    "datenschutz/index.html",
+    "en/imprint/index.html",
+    "en/privacy/index.html",
+];
+const CSP: &str = "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+const CSP_META: &str = "head meta[http-equiv='Content-Security-Policy']";
+const SECURITY_TXT: &str = "security.txt";
+const SECURITY_CANONICAL: &str = "https://enkilab.eu/security.txt";
+const DAY: i64 = 86_400;
 const REPOS: &[(&str, &str)] = &[
     ("decolab", "decolab"),
     ("dwc", "dwc-grower-edition"),
@@ -67,6 +83,7 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         ".skip[href='#projects']",
         "header .section-link[href='#projects']",
         "meta[name='build-revision'][content]",
+        "main .crest img.seal[fetchpriority='high']",
     ] {
         require(&doc, query)?;
     }
@@ -122,6 +139,9 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
     {
         return Err("incorrect footer technology labels".into());
     }
+    if require(&doc, "main .crest img.seal")?.attr("loading") == Some("lazy") {
+        return Err("emblem must not use lazy loading".into());
+    }
     let heading = require(&doc, "main h1[lang=en]")?
         .text()
         .collect::<String>();
@@ -134,6 +154,134 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         .is_some()
     {
         return Err("unexpected active client content".into());
+    }
+    Ok(())
+}
+// default-src 'none' would silently block manifests and data URIs, so they must not appear.
+fn security_policy(html: &str) -> Result<()> {
+    let doc = Html::parse_document(html);
+    let meta = require(&doc, CSP_META)?;
+    if meta.attr("content") != Some(CSP) {
+        return Err("incorrect content security policy".into());
+    }
+    for element in doc.select(&Selector::parse("head > *").unwrap()) {
+        if element.id() == meta.id() {
+            break;
+        }
+        if matches!(element.value().name(), "style" | "link" | "script") {
+            return Err("content security policy must precede styles and links".into());
+        }
+    }
+    if doc
+        .select(&Selector::parse("link[rel~='manifest']").unwrap())
+        .next()
+        .is_some()
+    {
+        return Err("unexpected manifest blocked by the policy".into());
+    }
+    let data = Selector::parse("[src^='data:'], [srcset*='data:'], [href^='data:']").unwrap();
+    if doc.select(&data).next().is_some() {
+        return Err("unexpected data URI blocked by the policy".into());
+    }
+    Ok(())
+}
+
+// Howard Hinnant's civil-calendar algorithms; the round trip rejects impossible dates.
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+fn civil_from_days(days: i64) -> (i64, i64, i64) {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + i64::from(month <= 2), month, day)
+}
+/// Parse the RFC 3339 UTC form used in security.txt: YYYY-MM-DDTHH:MM:SSZ.
+fn parse_expires(value: &str) -> Result<i64> {
+    let invalid = || format!("{SECURITY_TXT}: invalid Expires {value}");
+    let b = value.as_bytes();
+    if b.len() != 20
+        || [4, 7].iter().any(|&i| b[i] != b'-')
+        || b[10] != b'T'
+        || [13, 16].iter().any(|&i| b[i] != b':')
+        || b[19] != b'Z'
+    {
+        return Err(invalid());
+    }
+    let num = |range: std::ops::Range<usize>| -> Result<i64> {
+        let part = &value[range];
+        if !part.bytes().all(|c| c.is_ascii_digit()) {
+            return Err(invalid());
+        }
+        part.parse().map_err(|_| invalid())
+    };
+    let (year, month, day) = (num(0..4)?, num(5..7)?, num(8..10)?);
+    let (hour, minute, second) = (num(11..13)?, num(14..16)?, num(17..19)?);
+    let days = days_from_civil(year, month, day);
+    if !(1..=12).contains(&month)
+        || civil_from_days(days) != (year, month, day)
+        || hour > 23
+        || minute > 59
+        || second > 59
+    {
+        return Err(invalid());
+    }
+    Ok(days * DAY + hour * 3600 + minute * 60 + second)
+}
+fn now() -> Result<i64> {
+    // ENKILAB_CHECK_NOW (Unix seconds) makes expiry counter-tests reproducible.
+    match env::var("ENKILAB_CHECK_NOW") {
+        Ok(value) => value
+            .parse()
+            .map_err(|_| "invalid ENKILAB_CHECK_NOW".to_string()),
+        Err(_) => SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_secs() as i64)
+            .map_err(|e| e.to_string()),
+    }
+}
+/// Build checks reject an expired or overlong file. Live checks also warn 30 days ahead,
+/// so the monitor turns red while there is still time to renew and republish.
+fn security_txt(root: &Path, now: i64, renewal_window: bool) -> Result<()> {
+    let text = html(root, SECURITY_TXT)?;
+    let field = |name: &str| -> Vec<&str> {
+        text.lines()
+            .filter_map(|line| line.strip_prefix(name)?.strip_prefix(": "))
+            .map(str::trim)
+            .collect()
+    };
+    let contacts = field("Contact");
+    if contacts.is_empty() || contacts.iter().any(|c| !c.starts_with("https://")) {
+        return Err(format!("{SECURITY_TXT}: missing or non-HTTPS Contact"));
+    }
+    if field("Canonical") != [SECURITY_CANONICAL] {
+        return Err(format!("{SECURITY_TXT}: incorrect Canonical"));
+    }
+    let [expires] = field("Expires")[..] else {
+        return Err(format!("{SECURITY_TXT}: expected exactly one Expires"));
+    };
+    let expires = parse_expires(expires)?;
+    if expires <= now {
+        return Err(format!("{SECURITY_TXT}: expired"));
+    }
+    if expires - now > 366 * DAY {
+        return Err(format!("{SECURITY_TXT}: Expires is more than a year ahead"));
+    }
+    if renewal_window && expires - now < 30 * DAY {
+        return Err(format!(
+            "{SECURITY_TXT}: expires in less than 30 days, renew and republish"
+        ));
     }
     Ok(())
 }
@@ -270,6 +418,10 @@ fn font_references(root: &Path, html: &str) -> Result<()> {
 }
 
 fn validate(root: &Path) -> Result<()> {
+    for file in HTML_DOCUMENTS {
+        security_policy(&html(root, file)?).map_err(|e| format!("{file}: {e}"))?;
+    }
+    security_txt(root, now()?, false)?;
     for (_, file, lang) in PAGES {
         let page = html(root, file)?;
         catalogue(&page, lang).map_err(|e| format!("{file}: {e}"))?;
@@ -340,6 +492,14 @@ fn compare(base: &str, route: &str, status: &str, mime: &str, expected: &[u8]) -
 }
 fn live(root: &Path, base: &str) -> Result<()> {
     validate(root)?;
+    security_txt(root, now()?, true)?;
+    compare(
+        base,
+        &format!("/{SECURITY_TXT}"),
+        "200",
+        "text/plain",
+        &read(root, SECURITY_TXT)?,
+    )?;
     for (route, file, _) in PAGES {
         compare(base, route, "200", "text/html", &read(root, file)?)?;
     }
@@ -426,6 +586,39 @@ mod tests {
     #[test]
     fn duplicate_match_fails() {
         assert!(require(&Html::parse_fragment("<p>a</p><p>b</p>"), "p").is_err());
+    }
+    #[test]
+    fn civil_dates_round_trip() {
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(2000, 3, 1), 11_017);
+        assert_eq!(civil_from_days(days_from_civil(2028, 2, 29)), (2028, 2, 29));
+    }
+    #[test]
+    fn expires_accepts_only_valid_utc_timestamps() {
+        assert_eq!(parse_expires("1970-01-02T00:00:01Z"), Ok(DAY + 1));
+        for bad in [
+            "2027-02-29T00:00:00Z",
+            "2027-13-01T00:00:00Z",
+            "2027-12-01T24:00:00Z",
+            "2027-12-01 00:00:00Z",
+            "2027-12-01T00:00:00+01:00",
+            "2027-12-0aT00:00:00Z",
+        ] {
+            assert!(parse_expires(bad).is_err(), "{bad}");
+        }
+    }
+    #[test]
+    fn policy_must_come_first_and_alone() {
+        let good = format!(
+            "<head><meta http-equiv=Content-Security-Policy content=\"{CSP}\"><style></style></head>"
+        );
+        assert!(security_policy(&good).is_ok());
+        let late = format!(
+            "<head><style></style><meta http-equiv=Content-Security-Policy content=\"{CSP}\"></head>"
+        );
+        assert!(security_policy(&late).is_err());
+        let manifest = good.replace("<style></style>", "<link rel=manifest href=/m.json>");
+        assert!(security_policy(&manifest).is_err());
     }
     #[test]
     fn fixture_requires_numeric_port() {

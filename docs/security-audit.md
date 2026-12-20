@@ -21,6 +21,10 @@ Der hinzugezogene Advisor bestätigte diese drei Befunde unabhängig anhand des 
 
 GitHub-Environment-Regeln, Live-Header, DNS und TLS von enkilab.eu, produktive Kuma-Zustellung und externe Projektanwendungen wurden nicht geprüft. Das Repository hat lokal kein konfiguriertes Remote. Scannergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand. Das Audit erfasste zunächst den Ausgangsstand. Die anschließende lokale Korrektur ist unten dokumentiert.
 
+## Nachtrag vom 20. Dezember 2026
+
+Die oben genannten Grenzen sind teilweise überholt: Das Repository hat ein Remote, die Website ist veröffentlicht, und DNS, TLS, Weiterleitungen und Live-Header wurden lesend geprüft (siehe [Prüfbericht](verification.md#live-stand-am-20-dezember-2026)). GitHub Pages sendet keine Content Security Policy, deshalb liefern die Seiten nun eine eigene als Meta-Element aus. Zusätzlich gibt es `/security.txt` und eine [Sicherheitsrichtlinie](../SECURITY.md). Offen und nur mit Daniels Freigabe zu ändern: Pflichtreviewer für beide Environments, Schutz von `main`, Dependabot-Warnungen, private Schwachstellenmeldung, AAAA- und CAA-Einträge.
+
 ## Lokale Korrekturen
 
 Der Workflow übergibt ausschließlich den statischen Build als Vergleichsdaten. Die veröffentlichte Website wird in einem eigenen Job ohne Produktions-Secrets geprüft. Der dort neu gebaute Validator prüft auch den erwarteten Commit auf beiden Sprachseiten. Die Kuma-Meldung läuft separat mit dem Adapter aus dem freigegebenen Commit und erhält nur den Status des Prüfjobs. Nur Erfolg meldet `up`. Fehlschlag, Abbruch, übersprungene Prüfung und unbekannter Status melden `down`.

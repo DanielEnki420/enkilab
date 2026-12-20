@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +186,103 @@ def run(tmp):
             icon.unlink()
             report("fixture-favicon-missing", 1, "down")
             icon.write_bytes(icon_data)
+            # Content Security Policy: exact, single, first, on every page; nothing it would block.
+            csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">', original)
+            if not csp:
+                raise RuntimeError("English artifact is missing its content security policy")
+            head_end = original.index("</head>")
+            for mutated, expected_error in (
+                (original.replace(csp[0], "", 1),
+                 "en/index.html: missing head meta[http-equiv='Content-Security-Policy']"),
+                (original.replace(csp[0], csp[0] * 2, 1),
+                 "en/index.html: duplicate head meta[http-equiv='Content-Security-Policy']"),
+                (original.replace("form-action 'none'", "form-action *", 1).replace(
+                    "form-action &#39;none&#39;", "form-action *", 1),
+                 "en/index.html: incorrect content security policy"),
+                (original[:head_end].replace(csp[0], "", 1) + csp[0] + original[head_end:],
+                 "en/index.html: content security policy must precede styles and links"),
+                (original.replace("</head>", '<link rel="manifest" href="/site.webmanifest"></head>', 1),
+                 "en/index.html: unexpected manifest blocked by the policy"),
+                (original.replace('src="/olivera-logo-white.png"', 'src="data:image/png;base64,AA=="', 1),
+                 "en/index.html: unexpected data URI blocked by the policy"),
+            ):
+                if mutated == original:
+                    raise RuntimeError(f"policy fixture failed to mutate the artifact: {expected_error}")
+                page.write_text(mutated)
+                expect_image_failure(expected_error)
+            page.write_text(original)
+            for other in ("404.html", "impressum/index.html", "en/privacy/index.html"):
+                target = served / other
+                content = target.read_text()
+                stripped = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">', "", content, count=1)
+                if stripped == content:
+                    raise RuntimeError(f"{other} is missing its content security policy")
+                target.write_text(stripped)
+                expect_image_failure(f"{other}: missing head meta[http-equiv='Content-Security-Policy']")
+                target.write_text(content)
+            # The hero emblem loads eagerly with high priority.
+            seal = emblem[0]
+            for mutated, expected_error in (
+                (original.replace(seal, seal.replace(' fetchpriority="high"', ""), 1),
+                 "missing main .crest img.seal[fetchpriority='high']"),
+                (original.replace(seal, seal.replace("<img", '<img loading="lazy"'), 1),
+                 "emblem must not use lazy loading"),
+            ):
+                if mutated == original:
+                    raise RuntimeError(f"emblem fixture failed to mutate the artifact: {expected_error}")
+                page.write_text(mutated)
+                expect_image_failure(expected_error)
+            page.write_text(original)
+            # security.txt: fields, expiry window with a fixed clock, and live delivery.
+            security = served / "security.txt"
+            security_text = security.read_text()
+            expires = re.search(r"^Expires: (\S+)$", security_text, re.M)
+            if not expires:
+                raise RuntimeError("security.txt is missing Expires")
+            expiry = int(datetime.fromisoformat(expires[1].replace("Z", "+00:00")).timestamp())
+            day = 86400
+
+            def check_at(now, *args):
+                return subprocess.run([binary, *args], env={**env, "ENKILAB_CHECK_NOW": str(now)},
+                                      timeout=10, capture_output=True, text=True)
+
+            for now, expected_error in (
+                (expiry, "security.txt: expired"),
+                (expiry - 367 * day, "security.txt: Expires is more than a year ahead"),
+            ):
+                failed = check_at(now, "dist", served)
+                if failed.returncode != 1 or expected_error not in failed.stderr:
+                    raise RuntimeError(f"security.txt fixture did not fail as expected: {failed.stderr}")
+            # 29 days left: the build still passes, the live check asks for renewal.
+            if check_at(expiry - 29 * day, "dist", served).returncode != 0:
+                raise RuntimeError("build check rejected security.txt inside the renewal window")
+            failed = check_at(expiry - 29 * day, "fixture", served, str(site.server_port))
+            if failed.returncode != 1 or "expires in less than 30 days" not in failed.stderr:
+                raise RuntimeError(f"live check accepted security.txt inside the renewal window: {failed.stderr}")
+            if check_at(expiry - 31 * day, "fixture", served, str(site.server_port)).returncode != 0:
+                raise RuntimeError("live check rejected security.txt outside the renewal window")
+            for mutated, expected_error in (
+                (security_text.replace(expires[0], "Expires: 2027-02-29T00:00:00Z"),
+                 "security.txt: invalid Expires"),
+                (security_text.replace(expires[0], expires[0] + "\n" + expires[0]),
+                 "security.txt: expected exactly one Expires"),
+                (re.sub(r"^Contact: .*\n", "", security_text, flags=re.M), "security.txt: missing or non-HTTPS Contact"),
+                (security_text.replace("Contact: https://", "Contact: http://", 1),
+                 "security.txt: missing or non-HTTPS Contact"),
+                (security_text.replace("Canonical: https://enkilab.eu/security.txt",
+                                       "Canonical: https://enkilab.eu/.well-known/security.txt"),
+                 "security.txt: incorrect Canonical"),
+            ):
+                if mutated == security_text:
+                    raise RuntimeError(f"security.txt fixture failed to mutate: {expected_error}")
+                security.write_text(mutated)
+                expect_image_failure(expected_error)
+            security.write_text(security_text)
+            report("fixture-security-valid", 0, "up")
+            security.unlink()
+            expect_image_failure("security.txt")
+            report("fixture-security-missing", 1, "down")
+            security.write_text(security_text)
             page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)

@@ -41,6 +41,7 @@ Run `scripts/quality.sh` from the repository root. It needs Rust 1.100.1 with Cl
 - [Verification record](docs/verification.md) records the checks that ran and their limits.
 - [Security audit and fixes](docs/security-audit.md) describes the separation between build, post-deployment checks and Kuma reporting.
 - [Repository guidelines](AGENTS.md) defines the required quality gates and publication approvals.
+- [Security policy](SECURITY.md) explains how to report vulnerabilities and how `/security.txt` is kept current.
 
 The repository hosts the source. Website publication on enkilab.eu requires a separate, approved GitHub Pages run.
 
