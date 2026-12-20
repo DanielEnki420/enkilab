@@ -190,9 +190,11 @@ jobs:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
           CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
         run: monitoring/report.sh notify delivery-test
-  # Weekly check without publishing: rebuild main exactly like a publish run and compare
-  # it byte for byte with https://enkilab.eu. Runs without Kuma secrets; the separate
-  # live-notify job only forwards the result (same split as published/notify).
+  # Weekly check without publishing: read the published commit from the live site, rebuild
+  # exactly that commit like a publish run and compare it byte for byte with
+  # https://enkilab.eu. Merges to main without a publish therefore stay green; only a live
+  # site that no published commit of main produces turns the monitor red. Runs without
+  # Kuma secrets; live-notify only forwards the result (same split as published/notify).
   live-check:
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -203,13 +205,32 @@ jobs:
     permissions:
       contents: read
     env:
-      PUBLIC_BUILD_REVISION: ${{ github.sha }}
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check out the commit the live site was built from
+        run: |
+          set -euo pipefail
+          revisions=$(for page in / /en/; do
+            curl -q --fail --silent --show-error --proto '=https' --max-time 10 --max-filesize 2097152 "https://enkilab.eu$page" |
+              grep -oE '<meta name="build-revision" content="[0-9a-f]{40}">' | grep -oE '[0-9a-f]{40}' || true
+          done | sort -u)
+          if ! [[ $revisions =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Live pages carry no single build revision" >&2
+            exit 1
+          fi
+          # Only a commit that main contains may be rebuilt (it ran these steps before).
+          if ! git merge-base --is-ancestor "$revisions" "$GITHUB_SHA"; then
+            echo "Live revision $revisions is not part of main" >&2
+            exit 1
+          fi
+          git checkout --quiet --detach "$revisions"
+          echo "PUBLIC_BUILD_REVISION=$revisions" >> "$GITHUB_ENV"
+          echo "Live site was published from $revisions"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22.23.4'
@@ -225,8 +246,8 @@ jobs:
           python3 scripts/check-legal-pages.py
       - run: timeout 180 cargo build --locked
       - run: timeout 30 target/debug/enkilab-check dist dist
-      - name: Compare live site with the build of main
-        run: timeout 120 target/debug/enkilab-check production dist "$GITHUB_SHA"
+      - name: Compare live site with the rebuilt published commit
+        run: timeout 120 target/debug/enkilab-check production dist "$PUBLIC_BUILD_REVISION"
   live-notify:
     needs: live-check
     if: >-
