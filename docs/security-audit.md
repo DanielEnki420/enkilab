@@ -23,7 +23,7 @@ GitHub-Environment-Regeln, Live-Header, DNS und TLS von enkilab.eu, produktive K
 
 ## Nachtrag vom 20. Dezember 2026
 
-Die oben genannten Grenzen sind teilweise überholt: Das Repository hat ein Remote, die Website ist veröffentlicht, und DNS, TLS, Weiterleitungen und Live-Header wurden lesend geprüft (siehe [Prüfbericht](verification.md#live-stand-am-20-dezember-2026)). GitHub Pages sendet keine Content Security Policy, deshalb liefern die Seiten nun eine eigene als Meta-Element aus. Zusätzlich gibt es `/security.txt` und eine [Sicherheitsrichtlinie](../SECURITY.md). Offen und nur mit Daniels Freigabe zu ändern: Pflichtreviewer für beide Environments, Schutz von `main`, Dependabot-Warnungen, private Schwachstellenmeldung, AAAA- und CAA-Einträge.
+Die oben genannten Grenzen sind teilweise überholt: Das Repository hat ein Remote, die Website ist veröffentlicht, und DNS, TLS, Weiterleitungen und Live-Header wurden lesend geprüft (siehe [Prüfbericht](verification.md#live-stand-am-20-dezember-2026)). GitHub Pages sendet keine Content Security Policy, deshalb liefern die Seiten nun eine eigene als Meta-Element aus. Zusätzlich gibt es `/security.txt` und eine [Sicherheitsrichtlinie](../SECURITY.md). Seit dem 20. Dezember 2026 schützt ein Ruleset `main` (siehe [Betrieb](architecture.md#schutz-von-main-und-dependabot)), und Dependabot-Warnungen und -Sicherheitsupdates sind eingeschaltet. Offen und nur mit Daniels Freigabe zu ändern: Pflichtreviewer für beide Environments, private Schwachstellenmeldung, Merge-Einstellungen des Repositorys (nur Merge-Commits), Dependabot-Versionsupdates für die fixierten Actions, AAAA- und CAA-Einträge.
 
 ## Lokale Korrekturen
 
