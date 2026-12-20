@@ -4,5 +4,6 @@ Contact: https://enkilab.eu/impressum/
 Contact: https://enkilab.eu/en/imprint/
 Expires: 2027-12-01T00:00:00Z
 Preferred-Languages: de, en
+Canonical: https://enkilab.eu/.well-known/security.txt
 Canonical: https://enkilab.eu/security.txt
 Policy: https://github.com/DanielEnki420/enkilab/blob/main/SECURITY.md

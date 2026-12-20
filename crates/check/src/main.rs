@@ -23,7 +23,12 @@ const HTML_DOCUMENTS: [&str; 7] = [
 const CSP: &str = "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 const CSP_META: &str = "head meta[http-equiv='Content-Security-Policy']";
 const SECURITY_TXT: &str = "security.txt";
-const SECURITY_CANONICAL: &str = "https://enkilab.eu/security.txt";
+// RFC 9116 location first; the top-level copy serves legacy clients and must stay identical.
+const WELL_KNOWN_SECURITY_TXT: &str = ".well-known/security.txt";
+const SECURITY_CANONICAL: [&str; 2] = [
+    "https://enkilab.eu/.well-known/security.txt",
+    "https://enkilab.eu/security.txt",
+];
 const DAY: i64 = 86_400;
 const REPOS: &[(&str, &str)] = &[
     ("decolab", "decolab"),
@@ -265,7 +270,7 @@ fn security_txt(root: &Path, now: i64, renewal_window: bool) -> Result<()> {
     if contacts.is_empty() || contacts.iter().any(|c| !c.starts_with("https://")) {
         return Err(format!("{SECURITY_TXT}: missing or non-HTTPS Contact"));
     }
-    if field("Canonical") != [SECURITY_CANONICAL] {
+    if field("Canonical") != SECURITY_CANONICAL {
         return Err(format!("{SECURITY_TXT}: incorrect Canonical"));
     }
     let [expires] = field("Expires")[..] else {
@@ -282,6 +287,37 @@ fn security_txt(root: &Path, now: i64, renewal_window: bool) -> Result<()> {
         return Err(format!(
             "{SECURITY_TXT}: expires in less than 30 days, renew and republish"
         ));
+    }
+    if read(root, WELL_KNOWN_SECURITY_TXT)? != text.as_bytes() {
+        return Err(format!(
+            "{WELL_KNOWN_SECURITY_TXT} differs from {SECURITY_TXT}"
+        ));
+    }
+    Ok(())
+}
+// The Pages upload includes hidden files for .well-known and dereferences links, so nothing
+// else hidden and no symbolic link may ship.
+fn hidden_paths(root: &Path, dir: &Path) -> Result<()> {
+    let entries = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        let path = entry.path();
+        let relative = path
+            .strip_prefix(root)
+            .map_err(|e| e.to_string())?
+            .to_string_lossy()
+            .replace('\\', "/");
+        let hidden = relative.split('/').any(|part| part.starts_with('.'));
+        if hidden && relative != ".well-known" && relative != WELL_KNOWN_SECURITY_TXT {
+            return Err(format!("unexpected hidden path in artifact: {relative}"));
+        }
+        if kind.is_symlink() {
+            return Err(format!("unexpected symbolic link in artifact: {relative}"));
+        }
+        if kind.is_dir() {
+            hidden_paths(root, &path)?;
+        }
     }
     Ok(())
 }
@@ -422,6 +458,7 @@ fn validate(root: &Path) -> Result<()> {
         security_policy(&html(root, file)?).map_err(|e| format!("{file}: {e}"))?;
     }
     security_txt(root, now()?, false)?;
+    hidden_paths(root, root)?;
     for (_, file, lang) in PAGES {
         let page = html(root, file)?;
         catalogue(&page, lang).map_err(|e| format!("{file}: {e}"))?;
@@ -493,13 +530,15 @@ fn compare(base: &str, route: &str, status: &str, mime: &str, expected: &[u8]) -
 fn live(root: &Path, base: &str) -> Result<()> {
     validate(root)?;
     security_txt(root, now()?, true)?;
-    compare(
-        base,
-        &format!("/{SECURITY_TXT}"),
-        "200",
-        "text/plain",
-        &read(root, SECURITY_TXT)?,
-    )?;
+    for path in [WELL_KNOWN_SECURITY_TXT, SECURITY_TXT] {
+        compare(
+            base,
+            &format!("/{path}"),
+            "200",
+            "text/plain",
+            &read(root, path)?,
+        )?;
+    }
     for (route, file, _) in PAGES {
         compare(base, route, "200", "text/html", &read(root, file)?)?;
     }

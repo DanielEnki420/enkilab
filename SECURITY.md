@@ -11,4 +11,4 @@
 
 ## security.txt
 
-The site publishes [`/security.txt`](https://enkilab.eu/security.txt). The pinned GitHub Pages upload action drops hidden directories, so the file is served at the top level that RFC 9116 permits for legacy clients, not under `/.well-known/`. Its `Expires` date must be renewed before it lapses: the build check rejects an expired file or one dated more than a year ahead, and the live check reports `down` from 30 days before expiry.
+The site publishes [`/.well-known/security.txt`](https://enkilab.eu/.well-known/security.txt) as defined by RFC 9116, plus an identical copy at [`/security.txt`](https://enkilab.eu/security.txt) for legacy clients. When you renew it, change `public/security.txt` and `public/.well-known/security.txt` together; the checks reject copies that differ. Its `Expires` date must be renewed before it lapses: the build check rejects an expired file or one dated more than a year ahead, and the live check reports `down` from 30 days before expiry.
