@@ -2,6 +2,9 @@ name: EnkiLab
 on:
   pull_request:
   push:
+  schedule:
+    # Weekly comparison of the live site with a fresh build of main (Kuma push window: 7 days).
+    - cron: '23 5 * * 1'
   workflow_dispatch:
     inputs:
       publish:
@@ -15,6 +18,10 @@ on:
         default: false
       test_kuma_delivery:
         description: 'Testmeldung an Kuma senden und Empfang bestätigen'
+        type: boolean
+        default: false
+      check_live:
+        description: 'Live-Website gegen frischen Build von main prüfen und an Kuma melden'
         type: boolean
         default: false
 permissions:
@@ -183,3 +190,70 @@ jobs:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
           CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
         run: monitoring/report.sh notify delivery-test
+  # Weekly check without publishing: rebuild main exactly like a publish run and compare
+  # it byte for byte with https://enkilab.eu. Runs without Kuma secrets; the separate
+  # live-notify job only forwards the result (same split as published/notify).
+  live-check:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.check_live && !inputs.publish && !inputs.test_kuma_delivery))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      PUBLIC_BUILD_REVISION: ${{ github.sha }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.23.4'
+      - run: rustup toolchain install 1.100.1 --profile minimal && rustup override set 1.100.1
+      - run: timeout 300 npm ci
+      - name: Build production legal pages
+        env:
+          LEGAL_NAME: ${{ secrets.LEGAL_NAME }}
+          LEGAL_ADDRESS: ${{ secrets.LEGAL_ADDRESS }}
+          LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
+        run: |
+          timeout 180 npm run build
+          python3 scripts/check-legal-pages.py
+      - run: timeout 180 cargo build --locked
+      - run: timeout 30 target/debug/enkilab-check dist dist
+      - name: Compare live site with the build of main
+        run: timeout 120 target/debug/enkilab-check production dist "$GITHUB_SHA"
+  live-notify:
+    needs: live-check
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.live-check.result == 'success' || needs.live-check.result == 'failure' || needs.live-check.result == 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production-monitoring
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Connect to Kuma over Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TAILSCALE_CLIENT_ID }}
+          audience: ${{ vars.TAILSCALE_AUDIENCE }}
+          tags: tag:enkilab-kuma
+          args: --accept-dns=true
+          use-cache: 'false'
+      - name: Report live check to Kuma and confirm delivery
+        env:
+          CHECK_RESULT: ${{ needs.live-check.result }}
+          KUMA_BASE: ${{ secrets.KUMA_BASE }}
+          CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
+        run: monitoring/report.sh notify "$CHECK_RESULT"
