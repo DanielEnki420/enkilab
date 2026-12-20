@@ -1,0 +1,21 @@
+# Version updates for the commit-pinned GitHub Actions in .github/workflows.
+# npm and Cargo receive Dependabot security updates via the repository setting;
+# routine version bumps for them stay manual (lockfile changes need both scans).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      # Monthly runs on the first day of the month.
+      interval: monthly
+      time: "06:17"
+      timezone: Europe/Berlin
+    # Skip releases younger than a week to reduce exposure to compromised tags.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
