@@ -60,6 +60,10 @@ In Chromium über Loopback zeigte die Konsole keine CSP-Verstöße; beide Schrif
 
 Die neue Archivprüfung wurde in einem Debian-Container mit GNU tar und denselben Argumenten wie `upload-pages-artifact` v5 ausgeführt: Mit `include-hidden-files: true` bestand sie, mit zusätzlicher `.env` und mit dem alten Ausschluss `--exclude=.[^/]*` schlug sie fehl. Ein Advisor bestätigte die Kopie statt Symlink oder Astro-Endpunkt und wies auf den fehlenden Schalter beim Vergleichsartefakt, die Archivprüfung und die Link-Prüfung hin; alle drei sind umgesetzt. Ob GitHub Pages `/.well-known/` ausliefert, belegt erst die Live-Prüfung des nächsten freigegebenen Pages-Laufs.
 
+## Astro 7.5.2 am 20. Dezember 2026
+
+Astro wurde von 7.4.14 auf 7.5.2 aktualisiert (Release vom 15. Dezember 2026); laut Changelog nur neue Optionen für Server-Islands, Build-Portabilität und Content-Collections sowie Fehlerkorrekturen. In der Lockdatei änderten sich 62 Pakete, vor allem Astro-Compiler 0.6.0 und Rolldown 1.5.1. Alle Einträge stammen aus `registry.npmjs.org` und tragen eine Integritätsprüfsumme. Der Produktionsbuild mit gleicher Revision und gleichen lokalen Angaben war byte-identisch zum Build mit 7.4.14. `npm audit` und OSV für beide Lockdateien meldeten keine Funde; `scripts/quality.sh` lief vollständig durch.
+
 ## Ausstehend und Grenzen
 
 Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
