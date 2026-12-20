@@ -1,8 +1,8 @@
 # Security policy
 
-**Deutsch** · Sicherheitsprobleme mit enkilab.eu oder diesem Repository bitte nicht in öffentlichen Issues melden. Schreib mir über die Kontaktangaben im [Impressum](https://enkilab.eu/impressum/). Ich bestätige den Eingang in der Regel innerhalb von sieben Tagen.
+**Deutsch** · Sicherheitsprobleme mit enkilab.eu oder diesem Repository bitte nicht in öffentlichen Issues melden. Am besten nutzt du die [private Schwachstellenmeldung von GitHub](https://github.com/DanielEnki420/enkilab/security/advisories/new) (Anmeldung bei GitHub nötig). Ohne GitHub-Konto erreichst du mich über die Kontaktangaben im [Impressum](https://enkilab.eu/impressum/). Ich bestätige den Eingang in der Regel innerhalb von sieben Tagen.
 
-**English** · Please do not report security issues with enkilab.eu or this repository in public issues. Contact me through the details in the [legal notice](https://enkilab.eu/en/imprint/). I usually acknowledge reports within seven days.
+**English** · Please do not report security issues with enkilab.eu or this repository in public issues. The preferred channel is [GitHub private vulnerability reporting](https://github.com/DanielEnki420/enkilab/security/advisories/new) (requires a GitHub account). Without an account, contact me through the details in the [legal notice](https://enkilab.eu/en/imprint/). I usually acknowledge reports within seven days.
 
 ## Scope
 

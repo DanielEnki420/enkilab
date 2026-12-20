@@ -51,6 +51,7 @@ In Chromium über Loopback zeigte die Konsole keine CSP-Verstöße; beide Schrif
 - Der freigegebene Pages-Lauf [50671331662](https://github.com/DanielEnki420/enkilab/actions/runs/50671331662) veröffentlichte Revision `c4fbae9`. Alle Jobs von `quality` bis `notify` waren erfolgreich. Eine separate Abfrage bestätigte die Richtlinie auf allen sieben Seiten, `fetchpriority="high"` auf beiden Katalogseiten sowie `/security.txt` mit Status 200, `text/plain` und identischen Bytes.
 - Dependabot-Warnungen und -Sicherheitsupdates sind eingeschaltet. Beim Einschalten bestanden keine offenen Warnungen.
 - Das Ruleset `main` gilt für den Standardbranch ohne Ausnahmen. `GET /rules/branches/main` lieferte die vier erwarteten Regeln. Ein Push-Test auf `main` wurde nicht ausgeführt, weil er im Fehlerfall einen öffentlichen Commit erzeugen würde. GitHub ergänzte die Vorgabe `require_extra_approval_for_unattributed_changes: true`. Nach einer Drittquelle greift sie nur, wenn mindestens ein Approval verlangt ist; das ist hier nicht der Fall.
+- Die private Schwachstellenmeldung ist eingeschaltet (`GET /private-vulnerability-reporting` lieferte `enabled: true`); die Security-Seite zeigt „Report a vulnerability“, ohne Anmeldung leitet das Formular zum Login um. Squash- und Rebase-Merges sind in den Repository-Einstellungen abgeschaltet, Merge-Commits erlaubt.
 - Ein Advisor empfahl, keine Ausnahme einzutragen, auf die strikte Aktualitätsprüfung zu verzichten und den Notweg zu dokumentieren.
 
 ## Ausstehend und Grenzen
