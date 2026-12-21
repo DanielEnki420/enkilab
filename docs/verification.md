@@ -68,12 +68,21 @@ Astro wurde von 7.4.14 auf 7.5.2 aktualisiert (Release vom 15. Dezember 2026); l
 
 - Beim DNS-Anbieter wurden für `enkilab.eu` vier AAAA-Einträge (`2606:50c0:8000::153` bis `2606:50c0:8003::153`) und `0 issue "letsencrypt.org"` als CAA angelegt. Der autoritative Nameserver sowie 1.1.1.1 und 8.8.8.8 liefern alle Einträge aus; A-Einträge und `www`-CNAME blieben unverändert, die DNSSEC-Validierung gelingt. Die Website antwortet über IPv4 mit 200, `www` leitet mit 301 weiter, GitHub Pages meldet das Zertifikat als `approved`. Die Erreichbarkeit über IPv6 wurde nicht geprüft, weil dem Prüfrechner IPv6 fehlt. Ein Advisor hatte die Werte und die CAA-Wirkung auf `www` vorab bestätigt.
 - `github-pages`: Pflichtreviewer eingerichtet und Admin-Umgehung abgeschaltet, beides per API zurückgelesen. Ob ein Veröffentlichungslauf tatsächlich auf die Freigabe wartet, belegt erst der nächste Lauf.
-- Der Zeitplan des Live-Checks nutzt `timezone: Europe/Berlin` (PR #16). Wirksam ist das erst mit dem ersten geplanten Lauf am 28. Dezember 2026.
+- Der Zeitplan des Live-Checks nutzt `timezone: Europe/Berlin` (PR #16). Seit PR #18 läuft er montags und donnerstags. Belegt ist der Zeitplan erst mit dem ersten geplanten Lauf, erwartet am 24. Dezember 2026.
 - Die Originalgrafik des Emblems liegt unter `assets/source/` statt in der Repository-Wurzel (PR #15); der Build blieb unverändert.
 - Repository: Homepage `https://enkilab.eu`, Topics `astro`, `github-pages`, `portfolio`, `rust`, `static-site`; Wiki und Projects sind abgeschaltet.
 
+## Gesamtprüfung am 21. Dezember 2026
+
+- Befund: Die Live-Prüfung verglich nicht alle Dateien. Ein absichtlich zerstörtes Impressum, OLIVERA-Logo und eine zerstörte Sitemap bestanden im Fixture. Die Dokumentation behauptete das Gegenteil. Jetzt wird jede Datei des Artefakts verglichen.
+- Ein unabhängiger Abgleich aller 55 Dateien von https://enkilab.eu mit einem Neubau von Revision `8b0c89f` ergab keine Abweichung; der erweiterte Validator bestand gegen die Live-Website in rund 8 Sekunden.
+- Gegenproben: Jede Datei wird im Fixture einzeln verändert und muss mit einer Meldung scheitern, die nur die Adresse nennt. Fehlende Pflichtdateien, eine zusätzliche HTML-Seite, unbekannte Dateitypen, Dateinamen mit Leerzeichen und Dateien über 2 MiB lehnt der Build-Check ab. Sechs absichtliche Abschwächungen des Validators ließen die Funktionstests jeweils scheitern.
+- `scripts/quality.sh` lief vollständig durch (sieben Rust-Tests). In Chromium zeigten alle sieben Seiten bei 320, 390, 768 und 1280 Pixeln keinen horizontalen Überlauf, keine defekten Bilder, keine doppelten IDs und keine toten Sprungziele; der Sprunglink ist per Tastatur sichtbar.
+- Ein Advisor bestätigte den Ansatz und ergänzte Pflichtdateien, feste Medientypen und die Größengrenze. Sein Vorschlag, Netzfehler einmal zu wiederholen, ist nicht umgesetzt: Mehr Abrufe erhöhen das Risiko eines einzelnen Fehlalarms leicht.
+- Der Workflow änderte sich nur in Kommentaren (Versionsangaben an den Commit-Pins, je per GitHub-API bestätigt). Actionlint wurde nicht ausgeführt.
+
 ## Ausstehend und Grenzen
 
-Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
+Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). `github-pages` hat einen Pflichtreviewer, `production-monitoring` bewusst nicht (siehe [Betrieb](architecture.md#environments-und-dns)). Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
 
 Die weiteren Upstream-Fachsuiten und die Docker-Integration mit echtem Kuma wurden nicht ausgeführt. Die Layoutprüfung umfasst weder eine manuelle Screenreader-Prüfung noch eine vollständige WCAG-Bewertung. Die Scannerergebnisse beziehen sich auf den geprüften Stand und den verfügbaren Datenbestand.

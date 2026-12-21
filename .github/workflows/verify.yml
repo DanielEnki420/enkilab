@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
   schedule:
-    # Comparison of the live site with a fresh build of main, Monday and Thursday.
+    # Comparison of the live site with a rebuild of its published commit, Monday and Thursday.
     # Kuma push window is 7 days: two runs a week tolerate one skipped or delayed run.
     - cron: '23 6 * * 1,4'
       timezone: Europe/Berlin
@@ -45,11 +45,11 @@ jobs:
         run: |
           echo "Select either Pages publishing or the Kuma delivery test." >&2
           exit 2
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.23.4'
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy && rustup override set 1.100.1
@@ -80,7 +80,7 @@ jobs:
           timeout 30 target/debug/enkilab-check dist dist
           timeout 180 python3 tests/functional.py
           timeout 120 gitleaks dir --redact dist
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
           path: dist
@@ -97,7 +97,7 @@ jobs:
             echo "Unexpected hidden path in the Pages archive" >&2
             exit 1
           fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
           name: verify-published
@@ -139,19 +139,19 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   published:
     needs: deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal
       - run: cargo +1.100.1 build --locked
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: verify-published
           path: ${{ runner.temp }}/enkilab-dist
@@ -170,7 +170,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: inputs.publish || inputs.test_kuma_delivery
         with:
           ref: ${{ github.sha }}
@@ -206,7 +206,7 @@ jobs:
           KUMA_BASE: ${{ secrets.KUMA_BASE }}
           CC_TOKEN_ENKILAB: ${{ secrets.CC_TOKEN_ENKILAB }}
         run: monitoring/report.sh notify delivery-test
-  # Weekly check without publishing: read the published commit from the live site, rebuild
+  # Scheduled check without publishing: read the published commit from the live site, rebuild
   # exactly that commit like a publish run and compare it byte for byte with
   # https://enkilab.eu. Merges to main without a publish therefore stay green; only a live
   # site that no published commit of main produces turns the monitor red. Runs without
@@ -223,7 +223,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -247,7 +247,7 @@ jobs:
           git checkout --quiet --detach "$revisions"
           echo "PUBLIC_BUILD_REVISION=$revisions" >> "$GITHUB_ENV"
           echo "Live site was published from $revisions"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.23.4'
       - run: rustup toolchain install 1.100.1 --profile minimal && rustup override set 1.100.1
@@ -276,7 +276,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
