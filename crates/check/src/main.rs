@@ -29,6 +29,19 @@ const SECURITY_CANONICAL: [&str; 2] = [
     "https://enkilab.eu/.well-known/security.txt",
     "https://enkilab.eu/security.txt",
 ];
+// Files the live comparison would silently lose if the build stopped producing them.
+const REQUIRED_FILES: [&str; 8] = [
+    "apple-touch-icon.png",
+    "favicon.ico",
+    "licenses/Jost-OFL.txt",
+    "licenses/Poiret-One-OFL.txt",
+    "olivera-logo-white.png",
+    "robots.txt",
+    "sitemap.xml",
+    "social-card.jpg",
+];
+// Same limit for the artifact and for each download of the live check.
+const MAX_FILE_BYTES: u64 = 2_097_152;
 const DAY: i64 = 86_400;
 const REPOS: &[(&str, &str)] = &[
     ("decolab", "decolab"),
@@ -296,8 +309,31 @@ fn security_txt(root: &Path, now: i64, renewal_window: bool) -> Result<()> {
     Ok(())
 }
 // The Pages upload includes hidden files for .well-known and dereferences links, so nothing
-// else hidden and no symbolic link may ship.
-fn hidden_paths(root: &Path, dir: &Path) -> Result<()> {
+// else hidden and no symbolic link may ship. Every remaining file is returned, because the
+// live check compares all of them.
+fn artifact_files(root: &Path) -> Result<BTreeSet<String>> {
+    let mut files = BTreeSet::new();
+    collect_files(root, root, &mut files)?;
+    for file in &files {
+        media_type(file)?;
+        let size = fs::metadata(root.join(file))
+            .map_err(|e| format!("{file}: {e}"))?
+            .len();
+        if size > MAX_FILE_BYTES {
+            return Err(format!("file exceeds 2 MiB in artifact: {file}"));
+        }
+        if file.ends_with(".html") && !HTML_DOCUMENTS.contains(&file.as_str()) {
+            return Err(format!("unexpected HTML document in artifact: {file}"));
+        }
+    }
+    for file in HTML_DOCUMENTS.iter().chain(&REQUIRED_FILES) {
+        if !files.contains(*file) {
+            return Err(format!("missing file in artifact: {file}"));
+        }
+    }
+    Ok(files)
+}
+fn collect_files(root: &Path, dir: &Path, files: &mut BTreeSet<String>) -> Result<()> {
     let entries = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for entry in entries {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -316,10 +352,44 @@ fn hidden_paths(root: &Path, dir: &Path) -> Result<()> {
             return Err(format!("unexpected symbolic link in artifact: {relative}"));
         }
         if kind.is_dir() {
-            hidden_paths(root, &path)?;
+            collect_files(root, &path, files)?;
+        } else {
+            files.insert(relative);
         }
     }
     Ok(())
+}
+/// Media type GitHub Pages sends. Unknown types and names that would need URL escaping fail
+/// at build time, so no published file can drop out of the live comparison unnoticed.
+fn media_type(file: &str) -> Result<&'static str> {
+    if !file
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"-_./".contains(&b))
+    {
+        return Err(format!("unsupported file name in artifact: {file}"));
+    }
+    match file.rsplit_once('.').map(|(_, extension)| extension) {
+        Some("html") => Ok("text/html"),
+        Some("txt") => Ok("text/plain"),
+        Some("xml") => Ok("application/xml"),
+        Some("webp") => Ok("image/webp"),
+        Some("png") => Ok("image/png"),
+        Some("jpg") => Ok("image/jpeg"),
+        Some("ico") => Ok("image/vnd.microsoft.icon"),
+        Some("woff2") => Ok("font/woff2"),
+        _ => Err(format!("unsupported file type in artifact: {file}")),
+    }
+}
+/// Public route and expected status of an artifact file.
+fn route(file: &str) -> (String, &'static str) {
+    match file {
+        "404.html" => ("/__enkilab_missing_page__/".into(), "404"),
+        "index.html" => ("/".into(), "200"),
+        _ => match file.strip_suffix("/index.html") {
+            Some(directory) => (format!("/{directory}/"), "200"),
+            None => (format!("/{file}"), "200"),
+        },
+    }
 }
 fn read(root: &Path, name: &str) -> Result<Vec<u8>> {
     fs::read(root.join(name)).map_err(|e| format!("{name}: {e}"))
@@ -458,7 +528,7 @@ fn validate(root: &Path) -> Result<()> {
         security_policy(&html(root, file)?).map_err(|e| format!("{file}: {e}"))?;
     }
     security_txt(root, now()?, false)?;
-    hidden_paths(root, root)?;
+    artifact_files(root)?;
     for (_, file, lang) in PAGES {
         let page = html(root, file)?;
         catalogue(&page, lang).map_err(|e| format!("{file}: {e}"))?;
@@ -498,7 +568,7 @@ fn compare(base: &str, route: &str, status: &str, mime: &str, expected: &[u8]) -
             "--max-time",
             "8",
             "--max-filesize",
-            "2097152",
+            &MAX_FILE_BYTES.to_string(),
             "--write-out",
             "\n%{http_code} %{content_type}",
             &format!("{base}{route}"),
@@ -530,47 +600,17 @@ fn compare(base: &str, route: &str, status: &str, mime: &str, expected: &[u8]) -
 fn live(root: &Path, base: &str) -> Result<()> {
     validate(root)?;
     security_txt(root, now()?, true)?;
-    for path in [WELL_KNOWN_SECURITY_TXT, SECURITY_TXT] {
+    for file in artifact_files(root)? {
+        let (route, status) = route(&file);
         compare(
             base,
-            &format!("/{path}"),
-            "200",
-            "text/plain",
-            &read(root, path)?,
+            &route,
+            status,
+            media_type(&file)?,
+            &read(root, &file)?,
         )?;
     }
-    for (route, file, _) in PAGES {
-        compare(base, route, "200", "text/html", &read(root, file)?)?;
-    }
-    let mut assets = BTreeSet::new();
-    for (_, file, _) in PAGES {
-        assets.extend(responsive_images(root, &html(root, file)?)?);
-    }
-    for asset in assets {
-        compare(
-            base,
-            &format!("/{asset}"),
-            "200",
-            "image/webp",
-            &read(root, &asset)?,
-        )?;
-    }
-    for path in FONTS {
-        compare(
-            base,
-            &format!("/{path}"),
-            "200",
-            "font/woff2",
-            &font_asset(root, path)?,
-        )?;
-    }
-    compare(
-        base,
-        "/__enkilab_missing_page__/",
-        "404",
-        "text/html",
-        &read(root, "404.html")?,
-    )
+    Ok(())
 }
 fn validate_revision(root: &Path, revision: &str) -> Result<()> {
     if revision.len() != 40 || !revision.bytes().all(|byte| byte.is_ascii_hexdigit()) {
@@ -658,6 +698,22 @@ mod tests {
         assert!(security_policy(&late).is_err());
         let manifest = good.replace("<style></style>", "<link rel=manifest href=/m.json>");
         assert!(security_policy(&manifest).is_err());
+    }
+    #[test]
+    fn artifact_files_map_to_public_routes() {
+        assert_eq!(route("index.html"), ("/".into(), "200"));
+        assert_eq!(
+            route("en/imprint/index.html"),
+            ("/en/imprint/".into(), "200")
+        );
+        assert_eq!(
+            route("404.html"),
+            ("/__enkilab_missing_page__/".into(), "404")
+        );
+        assert_eq!(route("sitemap.xml"), ("/sitemap.xml".into(), "200"));
+        for bad in ["data.json", "LICENSE", "a b.webp", "a?b.txt"] {
+            assert!(media_type(bad).is_err(), "{bad}");
+        }
     }
     #[test]
     fn fixture_requires_numeric_port() {

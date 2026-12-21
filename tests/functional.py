@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -16,7 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Pages(SimpleHTTPRequestHandler):
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".woff2": "font/woff2"}
+    # Same media types as GitHub Pages, independent of the host's MIME database.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".woff2": "font/woff2",
+                      ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
+                      ".ico": "image/vnd.microsoft.icon", ".xml": "application/xml",
+                      ".txt": "text/plain"}
     soft_404 = False
 
     def send_error(self, code, message=None, explain=None):
@@ -30,6 +35,43 @@ class Pages(SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def check_every_file(tmp, binary, env, workers=4):
+    """Every published file counts: each one altered on its own must fail the live check.
+
+    The whole message is compared: it names only the route, because legal pages carry
+    operator details. Each worker has its own copy and server, so alterations never mix.
+    """
+    dist = ROOT / "dist"
+    names = sorted(path.relative_to(dist).as_posix() for path in dist.rglob("*") if path.is_file())
+
+    def check(worker):
+        served = tmp / f"site-{worker}"
+        shutil.copytree(dist, served)
+        with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Pages, directory=served)) as site:
+            threading.Thread(target=site.serve_forever, daemon=True).start()
+            try:
+                for name in names[worker::workers]:
+                    route = ("/__enkilab_missing_page__/" if name == "404.html"
+                             else "/" + name.removesuffix("index.html"))
+                    target = served / name
+                    content = target.read_bytes()
+                    target.write_bytes(content + b"x")
+                    failed = subprocess.run([binary, "fixture", dist, str(site.server_port)], env=env,
+                                            timeout=30, capture_output=True, text=True)
+                    expected = f"EnkiLab check failed: {route}: delivered bytes differ from checked artifact\n"
+                    if failed.returncode != 1 or failed.stderr != expected:
+                        raise RuntimeError(f"live check missed a changed {name}")
+                    target.write_bytes(content)
+            finally:
+                site.shutdown()
+        return len(names[worker::workers])
+
+    with ThreadPoolExecutor(workers) as pool:
+        checked = sum(pool.map(check, range(workers)))
+    if not names or checked != len(names):
+        raise RuntimeError(f"checked {checked} of {len(names)} files")
 
 
 def run(tmp):
@@ -308,6 +350,36 @@ def run(tmp):
             link.symlink_to(served / "projects/dwc.webp")
             expect_image_failure("unexpected symbolic link in artifact: projects/linked.webp")
             link.unlink()
+            # Files whose type or name the live check could not compare must not ship.
+            for stray, expected_error in (
+                ("projects/data.json", "unsupported file type in artifact: projects/data.json"),
+                ("projects/a b.webp", "unsupported file name in artifact: projects/a b.webp"),
+            ):
+                target = served / stray
+                target.write_text("x")
+                expect_image_failure(expected_error)
+                target.unlink()
+            for name in ("robots.txt", "sitemap.xml", "olivera-logo-white.png", "licenses/Jost-OFL.txt"):
+                target = served / name
+                content = target.read_bytes()
+                target.unlink()
+                expect_image_failure(f"missing file in artifact: {name}")
+                target.write_bytes(content)
+            extra = served / "projects/index.html"
+            shutil.copyfile(served / "impressum/index.html", extra)
+            expect_image_failure("unexpected HTML document in artifact: projects/index.html")
+            extra.unlink()
+            large = served / "projects/large.webp"
+            large.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+            expect_image_failure("file exceeds 2 MiB in artifact: projects/large.webp")
+            large.unlink()
+            check_every_file(tmp, binary, env)
+            imprint = served / "impressum/index.html"
+            imprint_text = imprint.read_bytes()
+            imprint.write_bytes(imprint_text + b"x")
+            report("fixture-imprint-changed", 1, "down")
+            imprint.write_bytes(imprint_text)
+            report("fixture-all-files-valid", 0, "up")
             page.write_text(original.replace('href="/en/"', 'href="/"'))
             report("fixture-language", 1, "down")
             result = subprocess.run([binary, "dist", served], env=env, timeout=5)
