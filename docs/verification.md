@@ -64,6 +64,14 @@ Die neue Archivprüfung wurde in einem Debian-Container mit GNU tar und denselbe
 
 Astro wurde von 7.4.14 auf 7.5.2 aktualisiert (Release vom 15. Dezember 2026); laut Changelog nur neue Optionen für Server-Islands, Build-Portabilität und Content-Collections sowie Fehlerkorrekturen. In der Lockdatei änderten sich 62 Pakete, vor allem Astro-Compiler 0.6.0 und Rolldown 1.5.1. Alle Einträge stammen aus `registry.npmjs.org` und tragen eine Integritätsprüfsumme. Der Produktionsbuild mit gleicher Revision und gleichen lokalen Angaben war byte-identisch zum Build mit 7.4.14. `npm audit` und OSV für beide Lockdateien meldeten keine Funde; `scripts/quality.sh` lief vollständig durch.
 
+## DNS, Environments und Repository-Einstellungen am 21. Dezember 2026
+
+- Beim DNS-Anbieter wurden für `enkilab.eu` vier AAAA-Einträge (`2606:50c0:8000::153` bis `2606:50c0:8003::153`) und `0 issue "letsencrypt.org"` als CAA angelegt. Der autoritative Nameserver sowie 1.1.1.1 und 8.8.8.8 liefern alle Einträge aus; A-Einträge und `www`-CNAME blieben unverändert, die DNSSEC-Validierung gelingt. Die Website antwortet über IPv4 mit 200, `www` leitet mit 301 weiter, GitHub Pages meldet das Zertifikat als `approved`. Die Erreichbarkeit über IPv6 wurde nicht geprüft, weil dem Prüfrechner IPv6 fehlt. Ein Advisor hatte die Werte und die CAA-Wirkung auf `www` vorab bestätigt.
+- `github-pages`: Pflichtreviewer eingerichtet und Admin-Umgehung abgeschaltet, beides per API zurückgelesen. Ob ein Veröffentlichungslauf tatsächlich auf die Freigabe wartet, belegt erst der nächste Lauf.
+- Der Zeitplan des Live-Checks nutzt `timezone: Europe/Berlin` (PR #16). Wirksam ist das erst mit dem ersten geplanten Lauf am 28. Dezember 2026.
+- Die Originalgrafik des Emblems liegt unter `assets/source/` statt in der Repository-Wurzel (PR #15); der Build blieb unverändert.
+- Repository: Homepage `https://enkilab.eu`, Topics `astro`, `github-pages`, `portfolio`, `rust`, `static-site`; Wiki und Projects sind abgeschaltet.
+
 ## Ausstehend und Grenzen
 
 Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). Ein Pflichtreviewer für die Environments ist nicht eingerichtet. Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.

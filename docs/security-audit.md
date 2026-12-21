@@ -30,3 +30,7 @@ Die oben genannten Grenzen sind teilweise überholt: Das Repository hat ein Remo
 Der Workflow übergibt ausschließlich den statischen Build als Vergleichsdaten. Die veröffentlichte Website wird in einem eigenen Job ohne Produktions-Secrets geprüft. Der dort neu gebaute Validator prüft auch den erwarteten Commit auf beiden Sprachseiten. Die Kuma-Meldung läuft separat mit dem Adapter aus dem freigegebenen Commit und erhält nur den Status des Prüfjobs. Nur Erfolg meldet `up`. Fehlschlag, Abbruch, übersprungene Prüfung und unbekannter Status melden `down`.
 
 Die beiden Jobs mit Kuma-Zugang referenzieren das Environment `production-monitoring`. Die Konfiguration dieses Environments und die Ablösung etwaiger Repository-Secrets im Zielrepository bleiben vor Veröffentlichung erforderlich. [Betriebsanleitung](architecture.md#freigabe-und-nachprüfung)
+
+## Nachtrag vom 21. Dezember 2026
+
+`github-pages` hat einen Pflichtreviewer, und Administratoren können die Freigabe nicht mehr umgehen. `production-monitoring` bleibt ohne Pflichtreviewer, damit der wöchentliche Live-Check automatisch an Kuma meldet. Die Domain hat zusätzlich AAAA-Einträge und einen CAA-Eintrag, der nur Let's Encrypt erlaubt (siehe [Betrieb](architecture.md#environments-und-dns)).
