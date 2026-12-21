@@ -44,6 +44,15 @@ Ein Override ist damit immer eine bewusste, protokollierte Änderung des Ruleset
 
 Dependabot-Warnungen und -Sicherheitsupdates sind eingeschaltet. Seine PRs brauchen keine Secrets, weil der PR-Pfad nur `quality` ausführt. Die per Commit fixierten Actions im Workflow aktualisiert `.github/dependabot.yml`: monatlich am Monatsersten, alle Actions gebündelt in einem PR, nur Versionen, die mindestens sieben Tage alt sind. Dependabot ersetzt dabei den Commit-Pin. Achtung: Die PR-Prüfung `quality` führt nur Checkout, Node-Setup und die Qualitätsschritte aus. Updates von `upload-pages-artifact`, `upload-artifact`, `download-artifact`, `deploy-pages` und der Tailscale-Action laufen erst beim nächsten freigegebenen Pages-Lauf. Dessen Nachprüfung und Kuma-Meldung decken einen Fehler dort auf. npm und Cargo erhalten nur Sicherheitsupdates; ihre Versionswechsel bleiben manuell, weil Lockdateiänderungen beide Dependency-Scans brauchen. Der vendorte Correctness-Checks-Stand wird nicht von Dependabot verwaltet, siehe Abschnitt Correctness Checks.
 
+## Environments und DNS
+
+Stand 21. Dezember 2026, per GitHub-API und DNS-Abfrage bestätigt:
+
+- `github-pages` ist nur für `main` freigegeben und hat Daniel als Pflichtreviewer. Eigene Läufe darf er freigeben, Administratoren können die Freigabe nicht umgehen (`can_admins_bypass: false`). Jeder Lauf mit `publish=true` wartet vor `deploy` auf „Review deployments“.
+- `production-monitoring` ist nur für `main` freigegeben und hat bewusst keinen Pflichtreviewer. Sonst würde der wöchentliche Job `live-notify` auf eine Freigabe warten, Kuma bliebe ohne Meldung und der Monitor würde nach sieben Tagen rot. Das Tor zur Veröffentlichung ist `github-pages`.
+- Der wöchentliche Live-Check läuft mit `timezone: Europe/Berlin` ganzjährig montags um 06:23 Uhr.
+- DNS: vier A- und vier AAAA-Einträge von GitHub Pages für die Apex-Domain, `www` als CNAME auf `danielenki420.github.io`. Der CAA-Eintrag `0 issue "letsencrypt.org"` erlaubt nur Let's Encrypt, das GitHub Pages für eigene Domains verwendet; für `www` gilt über den CNAME die CAA-Regel von GitHub. Die Zone ist per DNSSEC signiert. SPF `-all` und DMARC `p=reject` sperren Mailversand im Namen der Domain. Wechselt GitHub Pages die Zertifizierungsstelle, muss der CAA-Eintrag angepasst werden, sonst scheitert die Zertifikatserneuerung.
+
 ## Content Security Policy
 
 GitHub Pages erlaubt keine eigenen Antwort-Header. Jede erzeugte HTML-Seite trägt deshalb direkt nach `charset` eine Richtlinie als `<meta http-equiv="Content-Security-Policy">`: `default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`. Astro bettet alles CSS ein (`inlineStylesheets: 'always'`); Hashes würden sich bei jedem Build ändern, ohne Skripte ist `'unsafe-inline'` für Styles vertretbar. Nur Produktionsbuilds setzen die Richtlinie, weil der Astro-Entwicklungsserver eigene Skripte einbindet.
