@@ -4,7 +4,8 @@ on:
   push:
   schedule:
     # Weekly comparison of the live site with a fresh build of main (Kuma push window: 7 days).
-    - cron: '23 5 * * 1'
+    - cron: '23 6 * * 1'
+      timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
       publish:
