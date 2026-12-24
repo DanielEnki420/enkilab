@@ -81,6 +81,13 @@ Astro wurde von 7.4.14 auf 7.5.2 aktualisiert (Release vom 15. Dezember 2026); l
 - Ein Advisor bestätigte den Ansatz und ergänzte Pflichtdateien, feste Medientypen und die Größengrenze. Sein Vorschlag, Netzfehler einmal zu wiederholen, ist nicht umgesetzt: Mehr Abrufe erhöhen das Risiko eines einzelnen Fehlalarms leicht.
 - Der Workflow änderte sich nur in Kommentaren (Versionsangaben an den Commit-Pins, je per GitHub-API bestätigt). Actionlint wurde nicht ausgeführt.
 
+## domutils und css-select am 24. Dezember 2026
+
+- Befund: Für `domutils` 3.2.2 (über Astro → `svgo` → `css-select`) sind sechs Schwachstellen veröffentlicht, höchster CVSS-Wert 7,5. `scripts/quality.sh` scheiterte damit am OSV-Scan. Das Paket läuft nur beim Build und wird nicht ausgeliefert.
+- Der Dependabot-Lauf [51506360584](https://github.com/DanielEnki420/enkilab/actions/runs/51506360584) fand keinen Weg ohne Rückstufung von Astro auf 5.15.9. Deshalb legt `overrides` in `package.json` `css-select` auf 7.0.0 fest; damit wird `domutils` 4.1.2 installiert. In der Lockdatei änderten sich neun Pakete, alle aus `registry.npmjs.org` mit Integritätsprüfsumme.
+- Der Produktionsbuild mit gleicher Revision und gleichen lokalen Angaben war byte-identisch zum Build ohne Override. `npm audit` und OSV für beide Lockdateien meldeten danach keine Funde; `scripts/quality.sh` lief vollständig durch.
+- Grenze: `svgo` 4.1.0 verlangt offiziell `css-select` ^6.0.0. Eine kleine Test-SVG mit CSS-Selektoren ergab mit beiden Versionen dieselbe Ausgabe; die Testsuite von `svgo` wurde nicht ausgeführt. Der Override kann entfallen, sobald `svgo` selbst eine korrigierte Version verlangt.
+
 ## Ausstehend und Grenzen
 
 Custom Domain, DNS, TLS und die Nachprüfung der veröffentlichten Website sind seit der Veröffentlichung belegt (siehe Live-Stand). `github-pages` hat einen Pflichtreviewer, `production-monitoring` bewusst nicht (siehe [Betrieb](architecture.md#environments-und-dns)). Die Funktionstests prüfen die eigenen Seiten und die Ziele ihrer Verweise. Die Funktion externer Projekte liegt außerhalb des Tests. Der exakte Bytevergleich setzt voraus, dass ein vorgeschalteter Dienst HTML und Bilddaten unverändert ausliefert.
