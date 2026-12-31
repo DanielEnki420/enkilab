@@ -27,6 +27,10 @@ const summaries: Record<string, Record<Language, string>> = {
     de: 'Raspberry-Pi-Homelab mit Monitoring und nächtlichen Wiederherstellungstests.',
     en: 'Raspberry Pi homelab with monitoring and nightly restore tests.',
   },
+  'ai-world-championship': {
+    de: 'Monatliche Rangliste der KI-Modelle, jede Wertung bis zur Quelle belegt.',
+    en: 'Monthly AI model rankings, with every score traceable to its source.',
+  },
   'ferrum-nova': {
     de: 'Echtzeitstrategiespiel für den Browser, entwickelt mit Rust und Bevy.',
     en: 'A browser-based real-time strategy game built with Rust and Bevy.',
@@ -53,8 +57,8 @@ if (!summary) throw new Error(`Missing project summary: ${project.id} (${lang})`
   </div>
   <div class="project-title"><Heading>{name}</Heading></div>
   <p>{summary}</p>
-  {project.repo && <div class="project-links">
+  {(project.repo || project.launch) && <div class="project-links">
     {project.launch && <a class="source" href={project.launch.url} aria-label={project.launch[lang] + ' · ' + name}>{project.launch[lang]}</a>}
-    <a href={'https://github.com/DanielEnki420/' + project.repo} aria-label={sourceLabel + ' · ' + name}>{sourceLabel}</a>
+    {project.repo && <a href={'https://github.com/DanielEnki420/' + project.repo} aria-label={sourceLabel + ' · ' + name}>{sourceLabel}</a>}
   </div>}
 </article>
