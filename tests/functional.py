@@ -141,6 +141,10 @@ def run(tmp):
             page.write_text(original.replace("https://danielenki420.github.io/ferrum-nova/", "/"))
             if subprocess.run([binary, "dist", served], env=env, timeout=5).returncode != 1:
                 raise RuntimeError("dist accepted a broken game link")
+            page.write_text(original.replace("https://championship.enkilab.eu/", "/"))
+            broken = subprocess.run([binary, "dist", served], env=env, timeout=5, capture_output=True, text=True)
+            if broken.returncode != 1 or "missing article#ai-world-championship a[href=" not in broken.stderr:
+                raise RuntimeError("dist accepted a broken rankings link")
             page.write_text(original.replace('aria-label="EnkiLab"', 'aria-label=""'))
             if subprocess.run([binary, "dist", served], env=env, timeout=5).returncode != 1:
                 raise RuntimeError("dist accepted an unnamed wordmark")

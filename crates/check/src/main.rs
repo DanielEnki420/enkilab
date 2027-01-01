@@ -94,6 +94,7 @@ fn catalogue(html: &str, lang: &str) -> Result<()> {
         "footer .footer-philosophy .footer-motto",
         "main .crest a.wordmark svg[aria-label='EnkiLab']",
         "#projects article#ai-world-championship h4",
+        "article#ai-world-championship a[href='https://championship.enkilab.eu/']",
         "article#ai-world-championship img[src='/projects/ai-world-championship.webp'][alt]",
         ".featured img[src='/projects/decolab.webp'][alt]",
         ".featured img[src='/projects/ferrum-nova.webp'][alt]",
